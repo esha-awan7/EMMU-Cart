@@ -163,8 +163,8 @@ def init_db():
 # ============================================================
 # ADMIN AUTH
 # ============================================================
-ADMIN_USERNAME = 'admin'
-ADMIN_PASSWORD = 'emmu2026'
+ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME', 'admin')
+ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'emmu2026')
 
 def admin_required(view_func):
     from functools import wraps
@@ -828,4 +828,5 @@ def order_tracking():
 # ============================================================
 if __name__ == '__main__':
     init_db()
-    app.run(debug=True)
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port, debug=False)
