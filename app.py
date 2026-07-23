@@ -30,8 +30,11 @@ def badge_class(badge_text):
 
 app.jinja_env.globals['badge_class'] = badge_class
 
+DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'database.db')
+os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+
 def get_db():
-    conn = sqlite3.connect('database.db')
+    conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
