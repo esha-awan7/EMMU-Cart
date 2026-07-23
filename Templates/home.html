@@ -1,0 +1,1013 @@
+{% extends "base.html" %}
+{% block title %}Home — EMMU{% endblock %}
+
+{% block extra_css %}
+<style>
+
+:root{--cream:#f5f0e8;--dark:#1a1a1a;--gold:#c9a84c;--text:#2c2c2c;--muted:#6b6b6b;--white:#fff;--radius:16px;--shadow:0 8px 32px rgba(0,0,0,0.12)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"DM Sans",sans-serif;background:var(--cream);color:var(--text)}
+a{text-decoration:none;color:inherit}
+.navbar{display:flex;align-items:center;justify-content:space-between;padding:1rem 3rem;background:var(--cream);border-bottom:1px solid rgba(0,0,0,0.08);position:sticky;top:0;z-index:100}
+.nav-logo{font-family:"Playfair Display",serif;font-size:1.6rem;font-weight:700;letter-spacing:2px}
+.nav-logo span{color:var(--gold)}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{font-size:.78rem;letter-spacing:1.5px;font-weight:500;color:var(--muted);transition:color .2s}
+.nav-links a:hover{color:var(--dark)}
+.dropdown{position:relative}
+.dropdown-menu{display:none;position:absolute;top:100%;left:0;background:var(--white);border-radius:12px;box-shadow:var(--shadow);padding:.8rem;min-width:200px;z-index:200}
+.dropdown:hover .dropdown-menu{display:flex;flex-direction:column;gap:.3rem}
+.dropdown-menu a{padding:.5rem 1rem;border-radius:8px;font-size:.85rem;transition:background .2s}
+.dropdown-menu a:hover{background:var(--cream)}
+.nav-icons{display:flex;align-items:center;gap:1rem}
+.icon-btn{font-size:.9rem;position:relative;padding:.3rem;cursor:pointer}
+.cart-badge{position:absolute;top:-6px;right:-8px;background:var(--gold);color:#fff;font-size:.6rem;font-weight:700;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.btn-primary{display:inline-block;padding:.85rem 2rem;background:var(--dark);color:var(--white);border-radius:50px;font-size:.9rem;font-weight:500;transition:all .2s}
+.btn-primary:hover{background:#333;transform:translateY(-2px)}
+.btn-outline{display:inline-block;padding:.85rem 2rem;background:transparent;color:var(--dark);border:1.5px solid var(--dark);border-radius:50px;font-size:.9rem;font-weight:500;transition:all .2s}
+.btn-outline:hover{background:var(--dark);color:#fff}
+.btn-outline-white{display:inline-block;padding:.85rem 2rem;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);border-radius:50px;font-size:.9rem;font-weight:500;transition:all .2s}
+.btn-gold{display:inline-block;padding:.7rem 1.5rem;background:var(--gold);color:var(--dark);border-radius:50px;font-size:.85rem;font-weight:600;transition:background .2s}
+.hero{display:grid;grid-template-columns:1fr 1fr;min-height:88vh;overflow:hidden}
+.hero-left{display:flex;flex-direction:column;justify-content:center;padding:5rem 4rem;background:var(--cream)}
+.hero-tag{display:inline-block;background:var(--gold);color:var(--dark);font-size:.72rem;letter-spacing:2px;font-weight:600;padding:.5rem 1.2rem;border-radius:50px;margin-bottom:2rem;width:fit-content}
+.hero-title{font-family:"Playfair Display",serif;font-size:clamp(3rem,5vw,5rem);line-height:1.1;margin-bottom:1.5rem}
+.hero-title em{font-style:italic;color:var(--gold)}
+.hero-sub{font-size:1rem;color:var(--muted);line-height:1.7;max-width:420px;margin-bottom:2.5rem}
+.hero-btns{display:flex;gap:1rem;margin-bottom:3rem;flex-wrap:wrap}
+.hero-stats{display:flex;gap:2.5rem}
+.stat strong{display:block;font-family:"Playfair Display",serif;font-size:1.5rem}
+.stat span{font-size:.78rem;color:var(--muted);letter-spacing:1px}
+.hero-right{background:var(--dark);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.hero-right::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 60% 40%,rgba(201,168,76,.15) 0%,transparent 60%)}
+.hero-card{background:rgba(255,255,255,.05);border:1px solid rgba(201,168,76,.3);border-radius:24px;padding:2rem;text-align:center;backdrop-filter:blur(10px);z-index:1;max-width:280px}
+.hero-card-img{width:160px;height:160px;object-fit:contain;border-radius:12px;background:rgba(255,255,255,0.08);padding:10px;margin:0 auto 1.2rem;display:block}
+.hero-card-label{color:#fff;font-size:1.2rem;font-weight:600;margin-bottom:.5rem}
+.hero-card-price{color:var(--gold);font-family:"Playfair Display",serif;font-size:1.4rem;font-weight:700;margin-bottom:1.5rem}
+.floating-badge{position:absolute;background:var(--gold);color:var(--dark);font-size:.75rem;font-weight:600;padding:.5rem 1.2rem;border-radius:50px;z-index:2}
+.badge-top{top:15%;right:8%;animation:float 3s ease-in-out infinite}
+.badge-bottom{bottom:15%;left:8%;animation:float 3s ease-in-out infinite .5s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.features-strip{display:flex;justify-content:center;gap:2.5rem;padding:1.5rem 3rem;background:var(--dark);flex-wrap:wrap}
+.feature-item{display:flex;align-items:center;gap:.6rem;color:rgba(255,255,255,.8);font-size:.82rem;letter-spacing:.5px}
+.section{padding:4rem 3rem}
+.bg-light{background:var(--white)}
+.section-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2.5rem;flex-wrap:wrap;gap:1rem}
+.section-header h2{font-family:"Playfair Display",serif;font-size:2rem}
+.section-header h2 em{color:var(--gold);font-style:italic}
+.see-all{font-size:.82rem;color:var(--gold);font-weight:600;letter-spacing:1px}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem}
+.cat-card{background:var(--white);border-radius:var(--radius);padding:1.5rem;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.06);transition:transform .2s,box-shadow .2s;display:block}
+.cat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.cat-card span{font-size:2.5rem;display:block;margin-bottom:.8rem}
+.cat-card h4{font-size:.95rem;font-weight:600;margin-bottom:.3rem}
+.cat-card p{font-size:.78rem;color:var(--muted)}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.5rem}
+.product-card{background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s;position:relative;display:block}
+.product-card:hover{transform:translateY(-6px);box-shadow:0 16px 48px rgba(0,0,0,.16)}
+.product-badge{position:absolute;top:1rem;left:1rem;background:var(--gold);color:var(--dark);font-size:.68rem;font-weight:700;padding:.3rem .8rem;border-radius:50px;z-index:1}
+.product-img{background:#f8f8f8;display:flex;align-items:center;justify-content:center;height:200px;overflow:hidden}
+.product-img img{width:100%;height:100%;object-fit:contain;padding:12px}
+.product-info{padding:1.2rem}
+.product-cat{font-size:.7rem;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.product-info h3{font-family:"Playfair Display",serif;font-size:1rem;margin:.3rem 0 .4rem}
+.product-rating{font-size:.78rem;color:var(--gold);margin-bottom:.5rem}
+.product-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.5rem}
+.product-price{font-family:"Playfair Display",serif;font-size:1.05rem;font-weight:700}
+.price-pkr{font-size:.72rem;color:var(--muted);font-family:"DM Sans",sans-serif;font-weight:400;display:block;margin-top:2px}
+.add-btn{background:var(--dark);color:var(--white);border:none;padding:.45rem 1rem;border-radius:50px;font-size:.78rem;font-weight:500;cursor:pointer;transition:background .2s}
+.add-btn:hover{background:var(--gold);color:var(--dark)}
+.learn-earn-banner{display:grid;grid-template-columns:1fr 1fr;background:var(--dark);padding:5rem 4rem;gap:3rem;align-items:center}
+.le-left h2{font-family:"Playfair Display",serif;font-size:2.5rem;color:#fff;margin:1rem 0}
+.le-left h2 em{color:var(--gold);font-style:italic}
+.le-left p{color:rgba(255,255,255,.6);margin-bottom:2rem;line-height:1.7}
+.le-btns{display:flex;gap:1rem;flex-wrap:wrap}
+.le-right{display:flex;gap:2rem;justify-content:center;flex-wrap:wrap}
+.le-stat{text-align:center;color:#fff}
+.le-num{font-family:"Playfair Display",serif;font-size:2.5rem;color:var(--gold);font-weight:700}
+.le-stat div:last-child{font-size:.85rem;color:rgba(255,255,255,.6);margin-top:.3rem}
+.spin-promo{background:linear-gradient(135deg,var(--gold) 0%,#a07830 100%);text-align:center}
+.spin-promo-inner h2{font-family:"Playfair Display",serif;font-size:2.2rem;color:var(--dark);margin:1rem 0}
+.spin-promo-inner h2 em{font-style:italic}
+.spin-promo-inner p{color:rgba(0,0,0,.6);margin-bottom:2rem}
+.spin-emoji{font-size:4rem}
+.footer{background:var(--dark);color:rgba(255,255,255,.6);padding:3rem}
+.footer-inner{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem;margin-bottom:2rem}
+.footer-logo{font-family:"Playfair Display",serif;font-size:1.3rem;color:#fff;letter-spacing:2px;margin-bottom:.5rem}
+.footer-logo span{color:var(--gold)}
+.footer-brand p{font-size:.85rem;line-height:1.7}
+.footer-col h4{color:#fff;font-size:.85rem;letter-spacing:1px;margin-bottom:1rem}
+.footer-col{display:flex;flex-direction:column;gap:.5rem}
+.footer-col a{font-size:.83rem;transition:color .2s}
+.footer-col a:hover{color:var(--gold)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.1);padding-top:1.5rem;text-align:center;font-size:.8rem}
+.fade-in{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.fade-in.visible{opacity:1;transform:none}
+
+    /* Quick View Button */
+    .add-btn {
+      cursor: pointer;
+    }
+    .add-btn:hover {
+      background: var(--gold) !important;
+      color: #fff !important;
+    }
+    /* Quick View Modal */
+    .qv-modal { display: none; position: fixed; inset: 0; z-index: 3000; align-items: center; justify-content: center; }
+    .qv-modal.show { display: flex; }
+    .qv-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.5); }
+    .qv-box {
+      position: relative; background: #fff; border-radius: 20px;
+      padding: 2rem; width: 420px; max-width: 90vw; z-index: 1;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    .qv-img { width: 100%; height: 220px; border-radius: 12px; overflow: hidden; margin-bottom: 1rem; background: #f8f5f0; }
+    .qv-img img { width: 100%; height: 100%; object-fit: cover; }
+    .qv-cat { font-size: .72rem; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .3rem; }
+    .qv-name { font-family: "Playfair Display",serif; font-size: 1.3rem; margin-bottom: .4rem; }
+    .qv-rating { font-size: .85rem; color: #f5a623; margin-bottom: .5rem; }
+    .qv-price { font-size: 1.1rem; font-weight: 700; color: var(--dark); margin-bottom: 1.2rem; }
+    .qv-close { position: absolute; top: 1rem; right: 1.2rem; background: none; border: none; font-size: 1.3rem; cursor: pointer; color: #999; }
+    .qv-actions { display: flex; gap: .7rem; }
+    .qv-btn-cart {
+      flex: 1; background: var(--dark); color: #fff;
+      border: none; padding: .8rem; border-radius: 10px;
+      font-weight: 700; cursor: pointer;
+      font-family: "DM Sans",sans-serif; font-size: .95rem; transition: background .2s;
+    }
+    .qv-btn-cart:hover { background: var(--gold); }
+    .qv-btn-vc {
+      background: transparent; color: var(--gold);
+      border: 2px solid var(--gold); padding: .8rem 1.2rem;
+      border-radius: 10px; font-weight: 700; cursor: pointer;
+      font-family: "DM Sans",sans-serif; font-size: .9rem; transition: all .2s;
+    }
+    .qv-btn-vc:hover { background: var(--gold); color: #fff; }
+  
+
+/* --- Bemo Container --- */
+#bemo-widget {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  font-family: "DM Sans", sans-serif;
+}
+
+/* --- Greeting Bubble --- */
+#bemo-greeting {
+  background: #fff;
+  border: 2px solid #c9a84c;
+  border-radius: 18px 18px 4px 18px;
+  padding: 12px 18px;
+  font-size: .88rem;
+  color: #1a1a1a;
+  max-width: 220px;
+  box-shadow: 0 8px 28px rgba(0,0,0,.14);
+  animation: bemoPopIn .5s cubic-bezier(.34,1.56,.64,1) both;
+  position: relative;
+}
+#bemo-greeting strong { color: #c9a84c; }
+#bemo-greeting-close {
+  position: absolute;
+  top: 6px; right: 10px;
+  font-size: .75rem;
+  cursor: pointer;
+  color: #aaa;
+  line-height: 1;
+}
+#bemo-greeting-close:hover { color: #333; }
+
+/* --- Chat Box --- */
+#bemo-chat {
+  background: #fff;
+  border: 2px solid #c9a84c;
+  border-radius: 20px;
+  width: 320px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.18);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  animation: bemoPopIn .35s cubic-bezier(.34,1.56,.64,1) both;
+  max-height: 420px;
+}
+#bemo-chat.open { display: flex; }
+
+#bemo-chat-header {
+  background: #1a1a1a;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#bemo-chat-header span { color: #fff; font-weight: 600; font-size: .9rem; flex: 1; }
+#bemo-chat-close-btn {
+  color: #aaa; cursor: pointer; font-size: 1.1rem; line-height: 1;
+}
+#bemo-chat-close-btn:hover { color: #fff; }
+
+#bemo-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 270px;
+  background: #faf8f4;
+}
+.bemo-msg {
+  max-width: 85%;
+  padding: 9px 13px;
+  border-radius: 14px;
+  font-size: .83rem;
+  line-height: 1.5;
+  animation: bemoMsgIn .3s ease both;
+}
+.bemo-msg.bot {
+  background: #1a1a1a;
+  color: #fff;
+  border-bottom-left-radius: 4px;
+  align-self: flex-start;
+}
+.bemo-msg.user {
+  background: #c9a84c;
+  color: #1a1a1a;
+  font-weight: 500;
+  border-bottom-right-radius: 4px;
+  align-self: flex-end;
+}
+.bemo-msg.typing {
+  background: #1a1a1a;
+  color: #ccc;
+  align-self: flex-start;
+  letter-spacing: 3px;
+  font-size: 1rem;
+}
+
+#bemo-input-row {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid #f0ebe0;
+  background: #fff;
+}
+#bemo-input {
+  flex: 1;
+  border: 1.5px solid #e8e0cc;
+  border-radius: 50px;
+  padding: 8px 14px;
+  font-size: .83rem;
+  font-family: "DM Sans", sans-serif;
+  outline: none;
+  transition: border .2s;
+}
+#bemo-input:focus { border-color: #c9a84c; }
+#bemo-send {
+  background: #c9a84c;
+  color: #1a1a1a;
+  border: none;
+  border-radius: 50%;
+  width: 36px; height: 36px;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .2s, transform .15s;
+  flex-shrink: 0;
+}
+#bemo-send:hover { background: #b8923e; transform: scale(1.08); }
+
+/* --- Robot Button --- */
+#bemo-robot-btn {
+  cursor: pointer;
+  position: relative;
+  transition: transform .2s;
+  filter: drop-shadow(0 8px 20px rgba(0,0,0,.22));
+}
+#bemo-robot-btn:hover { transform: scale(1.06) translateY(-3px); }
+#bemo-robot-btn:active { transform: scale(.97); }
+
+/* Blink animation for eyes */
+@keyframes bemoBlink {
+  0%,90%,100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+.bemo-eye { animation: bemoBlink 3.5s infinite; transform-origin: center; }
+.bemo-eye-r { animation-delay: .15s; }
+
+/* Body bob */
+@keyframes bemoFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+#bemo-body-group { animation: bemoFloat 2.8s ease-in-out infinite; }
+
+@keyframes bemoPopIn {
+  from { opacity:0; transform: scale(.8) translateY(10px); }
+  to   { opacity:1; transform: scale(1) translateY(0); }
+}
+@keyframes bemoMsgIn {
+  from { opacity:0; transform: translateY(8px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-left">
+    <span class="hero-tag">&#10022; NEW COLLECTION 2026</span>
+    <h1 class="hero-title">Discover<br><em>Premium</em><br>Style</h1>
+    <p class="hero-sub">Curated collections of the finest products &mdash; crafted for those who appreciate quality, elegance, and timeless design.</p>
+    <div class="hero-btns">
+      <a href="{{ url_for('all_products') }}" class="btn-gold">Shop Now</a>
+      <a href="#learn-earn" class="btn-outline" onclick="scrollToCenter(event,'learn-earn')">Learn &amp; Earn</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><strong>200+</strong><span>Products</span></div>
+      <div class="stat"><strong>10+</strong><span>Courses</span></div>
+      <div class="stat"><strong>4.8&#9733;</strong><span>Rating</span></div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-card">
+      {% if hero %}
+      <img class="hero-card-img" src="{{ hero.img }}" alt="{{ hero.name }}"/>
+      <div class="hero-card-label">{{ hero.name }}</div>
+      <div class="hero-card-price">${{ hero.usd }} <span style="font-size:.9rem;color:rgba(255,255,255,.5)">/ PKR {{ '{:,}'.format(hero.pkr) }}</span></div>
+      <a href="#featured-bag" class="btn-gold" onclick="scrollToCenter(event,'featured-bag')">View Product &rarr;</a>
+      {% else %}
+      <div class="hero-card-label">No featured product yet</div>
+      {% endif %}
+    </div>
+    <div class="floating-badge badge-top">AI Powered &#129302;</div>
+    <div class="floating-badge badge-bottom">Free Delivery &#128666;</div>
+  </div>
+</section>
+
+<section class="features-strip">
+  <div class="feature-item">&#129302; <span>AI Recommendations</span></div>
+  <div class="feature-item">&#128274; <span>Secure Payments</span></div>
+  <div class="feature-item">&#128666; <span>Fast Delivery</span></div>
+  <div class="feature-item">&#127905; <span>Spin &amp; Win</span></div>
+  <div class="feature-item">&#128218; <span>Online Courses</span></div>
+  <div class="feature-item">&#128188; <span>Freelance Hub</span></div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2>Shop by <em>Category</em></h2>
+    <a href="{{ url_for('all_products') }}" class="see-all">See All &rarr;</a>
+  </div>
+  <div class="cat-grid">
+    <a href="{{ url_for('electronics') }}" class="cat-card fade-in"><span>&#9889;</span><h4>Electronics</h4><p>Smart gadgets &amp; tech</p></a>
+    <a href="{{ url_for('clothes') }}" class="cat-card fade-in"><span>&#128247;</span><h4>Clothing</h4><p>Fashion &amp; style</p></a>
+    <a href="{{ url_for('bags') }}" class="cat-card fade-in"><span>&#128092;</span><h4>Bags</h4><p>Handbags &amp; backpacks</p></a>
+    <a href="{{ url_for('jewellery') }}" class="cat-card fade-in"><span>&#128142;</span><h4>Jewellery</h4><p>Gold, pearls &amp; gems</p></a>
+    <a href="{{ url_for('footwear') }}" class="cat-card fade-in"><span>&#128095;</span><h4>Footwear</h4><p>Shoes &amp; sandals</p></a>
+    <a href="{{ url_for('home_living') }}" class="cat-card fade-in"><span>&#127968;</span><h4>Home &amp; Living</h4><p>Decor &amp; essentials</p></a>
+    <a href="{{ url_for('beauty') }}" class="cat-card fade-in"><span>&#10024;</span><h4>Beauty</h4><p>Skincare &amp; cosmetics</p></a>
+  </div>
+</section>
+
+<section class="section bg-light">
+  <div class="section-header">
+    <h2>Featured <em>Products</em></h2>
+    <a href="#" class="see-all">See All &rarr;</a>
+  </div>
+  <div class="products-grid">
+
+    {% for p in featured[:4] %}
+    <a href="#" class="product-card fade-in"{% if loop.first %} id="featured-bag"{% endif %}>
+      {% if p.badge %}<span class="product-badge">{{ p.badge }}</span>{% endif %}
+      <div class="product-img"><img src="{{ p.img }}" alt="{{ p.name }}"/></div>
+      <div class="product-info">
+        <span class="product-cat">{{ p.category }}</span>
+        <h3>{{ p.name }}</h3>
+        <div class="product-rating">{{ p.rating }} ({{ p.reviews_count }})</div>
+        <div class="product-footer">
+          <span class="product-price">${{ p.usd }} <span class="price-pkr">PKR {{ '{:,}'.format(p.pkr) }}</span></span>
+          <span class="add-btn" onclick="qvOpen(event, this)">Quick View</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header"><h2>Trending <em>Now</em></h2></div>
+  <div class="products-grid">
+
+    {% for p in featured[4:8] %}
+    <a href="#" class="product-card fade-in">
+      {% if p.badge %}<span class="product-badge">{{ p.badge }}</span>{% endif %}
+      <div class="product-img"><img src="{{ p.img }}" alt="{{ p.name }}"/></div>
+      <div class="product-info">
+        <span class="product-cat">{{ p.category }}</span>
+        <h3>{{ p.name }}</h3>
+        <div class="product-footer">
+          <span class="product-price">${{ p.usd }} <span class="price-pkr">PKR {{ '{:,}'.format(p.pkr) }}</span></span>
+          <span class="add-btn" onclick="qvOpen(event, this)">Quick View</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+
+  </div>
+</section>
+
+<section class="learn-earn-banner" id="learn-earn">
+  <div class="le-left">
+    <span class="hero-tag">&#10022; LEARN &amp; EARN</span>
+    <h2>Grow Your Skills,<br><em>Earn More</em></h2>
+    <p>Online courses, freelancing guides, and business tools &mdash; all in one place</p>
+    <div class="le-btns">
+      <a href="{{ url_for('courses') }}" class="btn-primary">Browse Courses</a>
+      <a href="{{ url_for('freelancing') }}" class="btn-outline-white">Freelance Hub</a>
+    </div>
+  </div>
+  <div class="le-right">
+    <div class="le-stat"><div class="le-num">10+</div><div>Online Courses</div></div>
+    <div class="le-stat"><div class="le-num">Free</div><div>Starter Courses</div></div>
+    <div class="le-stat"><div class="le-num">$$$</div><div>Earn in Dollars</div></div>
+  </div>
+</section>
+
+<section class="section spin-promo">
+  <div class="spin-promo-inner">
+    <div class="spin-emoji">&#127905;</div>
+    <h2>Spin &amp; <em>Win</em> Daily!</h2>
+    <p>Get discounts, points, free delivery &amp; mystery gifts every day</p>
+    <a href="{{ url_for('spin_win') }}" class="btn-primary">Spin Now &rarr;</a>
+  </div>
+</section>
+
+<script>
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add("visible"); } });
+}, {threshold:0.1});
+document.querySelectorAll(".fade-in").forEach(el => observer.observe(el));
+</script>
+
+<!-- ========== BEMO ROBOT WIDGET ========== -->
+<style>
+/* --- Bemo Container --- */
+#bemo-widget {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  font-family: "DM Sans", sans-serif;
+}
+
+/* --- Greeting Bubble --- */
+#bemo-greeting {
+  background: #fff;
+  border: 2px solid #c9a84c;
+  border-radius: 18px 18px 4px 18px;
+  padding: 12px 18px;
+  font-size: .88rem;
+  color: #1a1a1a;
+  max-width: 220px;
+  box-shadow: 0 8px 28px rgba(0,0,0,.14);
+  animation: bemoPopIn .5s cubic-bezier(.34,1.56,.64,1) both;
+  position: relative;
+}
+#bemo-greeting strong { color: #c9a84c; }
+#bemo-greeting-close {
+  position: absolute;
+  top: 6px; right: 10px;
+  font-size: .75rem;
+  cursor: pointer;
+  color: #aaa;
+  line-height: 1;
+}
+#bemo-greeting-close:hover { color: #333; }
+
+/* --- Chat Box --- */
+#bemo-chat {
+  background: #fff;
+  border: 2px solid #c9a84c;
+  border-radius: 20px;
+  width: 320px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.18);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  animation: bemoPopIn .35s cubic-bezier(.34,1.56,.64,1) both;
+  max-height: 420px;
+}
+#bemo-chat.open { display: flex; }
+
+#bemo-chat-header {
+  background: #1a1a1a;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#bemo-chat-header span { color: #fff; font-weight: 600; font-size: .9rem; flex: 1; }
+#bemo-chat-close-btn {
+  color: #aaa; cursor: pointer; font-size: 1.1rem; line-height: 1;
+}
+#bemo-chat-close-btn:hover { color: #fff; }
+
+#bemo-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 270px;
+  background: #faf8f4;
+}
+.bemo-msg {
+  max-width: 85%;
+  padding: 9px 13px;
+  border-radius: 14px;
+  font-size: .83rem;
+  line-height: 1.5;
+  animation: bemoMsgIn .3s ease both;
+}
+.bemo-msg.bot {
+  background: #1a1a1a;
+  color: #fff;
+  border-bottom-left-radius: 4px;
+  align-self: flex-start;
+}
+.bemo-msg.user {
+  background: #c9a84c;
+  color: #1a1a1a;
+  font-weight: 500;
+  border-bottom-right-radius: 4px;
+  align-self: flex-end;
+}
+.bemo-msg.typing {
+  background: #1a1a1a;
+  color: #ccc;
+  align-self: flex-start;
+  letter-spacing: 3px;
+  font-size: 1rem;
+}
+
+#bemo-input-row {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid #f0ebe0;
+  background: #fff;
+}
+#bemo-input {
+  flex: 1;
+  border: 1.5px solid #e8e0cc;
+  border-radius: 50px;
+  padding: 8px 14px;
+  font-size: .83rem;
+  font-family: "DM Sans", sans-serif;
+  outline: none;
+  transition: border .2s;
+}
+#bemo-input:focus { border-color: #c9a84c; }
+#bemo-send {
+  background: #c9a84c;
+  color: #1a1a1a;
+  border: none;
+  border-radius: 50%;
+  width: 36px; height: 36px;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .2s, transform .15s;
+  flex-shrink: 0;
+}
+#bemo-send:hover { background: #b8923e; transform: scale(1.08); }
+
+/* --- Robot Button --- */
+#bemo-robot-btn {
+  cursor: pointer;
+  position: relative;
+  transition: transform .2s;
+  filter: drop-shadow(0 8px 20px rgba(0,0,0,.22));
+}
+#bemo-robot-btn:hover { transform: scale(1.06) translateY(-3px); }
+#bemo-robot-btn:active { transform: scale(.97); }
+
+/* Blink animation for eyes */
+@keyframes bemoBlink {
+  0%,90%,100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+.bemo-eye { animation: bemoBlink 3.5s infinite; transform-origin: center; }
+.bemo-eye-r { animation-delay: .15s; }
+
+/* Body bob */
+@keyframes bemoFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+#bemo-body-group { animation: bemoFloat 2.8s ease-in-out infinite; }
+
+@keyframes bemoPopIn {
+  from { opacity:0; transform: scale(.8) translateY(10px); }
+  to   { opacity:1; transform: scale(1) translateY(0); }
+}
+@keyframes bemoMsgIn {
+  from { opacity:0; transform: translateY(8px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+</style>
+
+<div id="bemo-widget">
+  <!-- Chat Box -->
+  <div id="bemo-chat">
+    <div id="bemo-chat-header">
+      <!-- Mini robot head in header -->
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect x="5" y="7" width="18" height="14" rx="5" fill="#c9a84c"/>
+        <rect x="8" y="10" width="4" height="4" rx="1.5" fill="#1a1a1a"/>
+        <rect x="16" y="10" width="4" height="4" rx="1.5" fill="#1a1a1a"/>
+        <rect x="11" y="16" width="6" height="2" rx="1" fill="#1a1a1a"/>
+        <rect x="12" y="4" width="4" height="4" rx="2" fill="#c9a84c"/>
+        <circle cx="14" cy="4" r="1.5" fill="#1a1a1a"/>
+      </svg>
+      <span>Bemo — EMMU Assistant</span>
+      <span id="bemo-chat-close-btn" onclick="closeBemoChat()">✕</span>
+    </div>
+    <div id="bemo-messages"></div>
+    <div id="bemo-input-row">
+      <input id="bemo-input" type="text" placeholder="Ask me anything about EMMU..." />
+      <button id="bemo-send" onclick="bemoSend()">➤</button>
+    </div>
+  </div>
+
+  <!-- Greeting Bubble -->
+  <div id="bemo-greeting">
+    <span id="bemo-greeting-close" onclick="dismissGreeting()">✕</span>
+    👋 Hi! My name is <strong>Bemo</strong>!<br>
+    Your EMMU Shopping Assistant is here! 🛍️
+  </div>
+
+  <!-- Cute Robot SVG Button -->
+  <div id="bemo-robot-btn" onclick="toggleBemoChat()" title="Bemo se baat karein">
+    <svg id="bemo-body-group" width="90" height="110" viewBox="0 0 90 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+      <!-- LEFT ARM holding bag -->
+      <g>
+        <!-- Arm -->
+        <rect x="6" y="42" width="13" height="28" rx="6" fill="#c9a84c"/>
+        <!-- Hand -->
+        <ellipse cx="12.5" cy="72" rx="7" ry="5" fill="#e8c46a"/>
+        <!-- Shopping bag handle -->
+        <path d="M6 75 Q3 70 6 65" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <!-- Shopping bag body -->
+        <rect x="0" y="75" width="18" height="22" rx="4" fill="#fff" stroke="#c9a84c" stroke-width="2"/>
+        <text x="9" y="91" text-anchor="middle" font-size="9" fill="#c9a84c">🛍</text>
+      </g>
+
+      <!-- RIGHT ARM holding bag -->
+      <g>
+        <rect x="71" y="42" width="13" height="28" rx="6" fill="#c9a84c"/>
+        <ellipse cx="77.5" cy="72" rx="7" ry="5" fill="#e8c46a"/>
+        <!-- Shopping bag handle -->
+        <path d="M84 75 Q87 70 84 65" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <!-- Shopping bag body -->
+        <rect x="72" y="75" width="18" height="22" rx="4" fill="#fff" stroke="#c9a84c" stroke-width="2"/>
+        <text x="81" y="91" text-anchor="middle" font-size="9" fill="#c9a84c">🛍</text>
+      </g>
+
+      <!-- BODY -->
+      <rect x="18" y="38" width="54" height="52" rx="14" fill="#1a1a1a"/>
+      <!-- Body shine -->
+      <rect x="24" y="44" width="20" height="8" rx="4" fill="rgba(255,255,255,0.08)"/>
+      <!-- Tummy screen -->
+      <rect x="26" y="60" width="38" height="22" rx="8" fill="#c9a84c" opacity=".15"/>
+      <rect x="26" y="60" width="38" height="22" rx="8" stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+      <text x="45" y="76" text-anchor="middle" font-size="11" fill="#c9a84c">EMMU</text>
+
+      <!-- NECK -->
+      <rect x="37" y="30" width="16" height="10" rx="4" fill="#2a2a2a"/>
+
+      <!-- HEAD -->
+      <rect x="16" y="6" width="58" height="28" rx="12" fill="#c9a84c"/>
+      <!-- Head shine -->
+      <ellipse cx="45" cy="10" rx="16" ry="4" fill="rgba(255,255,255,0.18)"/>
+
+      <!-- EYES - Cute big round happy eyes -->
+      <g class="bemo-eye">
+        <circle cx="32" cy="18" r="7" fill="#1a1a1a"/>
+        <circle cx="30" cy="16" r="2.5" fill="#fff"/>
+        <circle cx="35" cy="15" r="1.2" fill="#fff" opacity=".9"/>
+        <!-- Happy eyelid curve -->
+        <path d="M25 14 Q32 10 39 14" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      </g>
+      <g class="bemo-eye bemo-eye-r">
+        <circle cx="58" cy="18" r="7" fill="#1a1a1a"/>
+        <circle cx="56" cy="16" r="2.5" fill="#fff"/>
+        <circle cx="61" cy="15" r="1.2" fill="#fff" opacity=".9"/>
+        <path d="M51 14 Q58 10 65 14" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      </g>
+
+      <!-- BIG HAPPY SMILE with teeth -->
+      <path d="M30 27 Q45 38 60 27" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" fill="#fff" stroke-linejoin="round"/>
+      <path d="M30 27 Q45 38 60 27" stroke="none" fill="#fff" clip-path="url(#smileClip)"/>
+      <clipPath id="smileClip">
+        <rect x="30" y="27" width="30" height="8"/>
+      </clipPath>
+      <!-- Rosy cheeks -->
+      <circle cx="20" cy="24" r="5" fill="#ff9999" opacity=".35"/>
+      <circle cx="70" cy="24" r="5" fill="#ff9999" opacity=".35"/>
+
+      <!-- ANTENNA -->
+      <rect x="42" y="0" width="6" height="8" rx="3" fill="#2a2a2a"/>
+      <circle cx="45" cy="0" r="4" fill="#c9a84c"/>
+      <circle cx="45" cy="0" r="2" fill="#fff"/>
+
+      <!-- LEGS -->
+      <rect x="26" y="88" width="15" height="18" rx="6" fill="#2a2a2a"/>
+      <rect x="49" y="88" width="15" height="18" rx="6" fill="#2a2a2a"/>
+      <!-- Feet -->
+      <ellipse cx="33.5" cy="106" rx="9" ry="4" fill="#1a1a1a"/>
+      <ellipse cx="56.5" cy="106" rx="9" ry="4" fill="#1a1a1a"/>
+    </svg>
+  </div>
+</div>
+
+
+<script>
+// Kisi section ko screen ke center mein smoothly le aata hai (top pe cut hone se bachata hai)
+function scrollToCenter(e, id) {
+  e.preventDefault();
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+// ---- Bemo Chat Logic ----
+let bemoHistory = [];
+let bemoOpen = false;
+
+// Smart EMMU knowledge base for offline responses
+const emmuKB = {
+  greetings: ["hi","hello","hey","assalam","salam","helo"],
+  products: ["product","products","shop","shopping","buy","price","cost","available","stock","item","items"],
+  electronics: ["electronics","watch","earbuds","headphone","gadget","tech","phone","charger","cable","smart"],
+  clothing: ["clothing","clothes","dress","shirt","suit","lawn","fabric","fashion","wear","outfit"],
+  bags: ["bag","handbag","purse","backpack","tote","leather"],
+  jewellery: ["jewellery","jewelry","earring","necklace","ring","gold","bracelet"],
+  footwear: ["shoe","shoes","footwear","sandal","sneaker","boot","heel"],
+  beauty: ["beauty","serum","skincare","cream","makeup","cosmetic","lotion"],
+  home: ["home","mug","decor","living","kitchen","household","lamp","pillow"],
+  courses: ["course","courses","learn","earning","freelance","skill","online class","certificate"],
+  spin: ["spin","win","game","daily","prize","gift","discount","lucky"],
+  delivery: ["delivery","shipping","time","fast","free","track","order","pakistan"],
+  payment: ["payment","pay","card","cash","cod","online payment","secure"],
+  return: ["return","refund","exchange","policy","warranty"],
+  about: ["about","emmu","who","what is","store","website","pakistan"]
+};
+
+function getSmartReply(msg) {
+  const m = msg.toLowerCase();
+  
+  // Greetings
+  if (emmuKB.greetings.some(w => m.includes(w))) {
+    return "Hello! 👋 Welcome to EMMU — Pakistan's AI-powered premium store! I'm Bemo, your shopping assistant. How can I help you today? 😊";
+  }
+  // Electronics
+  if (emmuKB.electronics.some(w => m.includes(w))) {
+    return "We have amazing electronics at EMMU! 🔧 Our top picks include the AI Smart Watch ($45 / PKR 12,600) and Wireless Earbuds Pro ($32 / PKR 8,960). Browse our Electronics section for more gadgets! ⚡";
+  }
+  // Clothing
+  if (emmuKB.clothing.some(w => m.includes(w))) {
+    return "EMMU has beautiful clothing collections! 👗 Check out our Floral Lawn Suit ($12 / PKR 3,360) and many more fashion items. We carry the latest Pakistani and international styles! ✨";
+  }
+  // Bags
+  if (emmuKB.bags.some(w => m.includes(w))) {
+    return "We have stylish bags for every occasion! 👜 Our Premium Leather Handbag ($30 / PKR 8,400) is a customer favourite. Check our Bags section for more options! 🛍️";
+  }
+  // Jewellery
+  if (emmuKB.jewellery.some(w => m.includes(w))) {
+    return "Gorgeous jewellery awaits you at EMMU! 💍 Browse our Gold Hoop Earrings ($10 / PKR 2,800) and many more pieces. Perfect for gifting or treating yourself! ✨";
+  }
+  // Footwear
+  if (emmuKB.footwear.some(w => m.includes(w))) {
+    return "Step in style with EMMU footwear! 👟 Our Running Shoes Pro ($27 / PKR 7,560) are a best seller! Check our Footwear section for all styles and sizes. 🏃";
+  }
+  // Beauty
+  if (emmuKB.beauty.some(w => m.includes(w))) {
+    return "Glow up with EMMU Beauty products! ✨ Try our Vitamin C Serum ($8 / PKR 2,240) — loved by customers. We have skincare, makeup & more in our Beauty section! 💄";
+  }
+  // Home & Living
+  if (emmuKB.home.some(w => m.includes(w))) {
+    return "Make your home beautiful with EMMU! 🏠 Check out our Aesthetic Mug Set ($6 / PKR 1,680) and many home decor items. Perfect for gifting too! 🌟";
+  }
+  // Courses
+  if (emmuKB.courses.some(w => m.includes(w))) {
+    return "EMMU's Learn & Earn section has 10+ online courses! 📚 Learn digital skills, freelancing, and business — some starter courses are FREE! Earn in dollars from Pakistan. 💰";
+  }
+  // Spin & Win
+  if (emmuKB.spin.some(w => m.includes(w))) {
+    return "🎡 Spin & Win is EMMU's daily game! Spin every day to win discounts, reward points, free delivery, and mystery gifts. It's free — try your luck! 🎁";
+  }
+  // Delivery
+  if (emmuKB.delivery.some(w => m.includes(w))) {
+    return "EMMU offers fast delivery across Pakistan! 🚚 We have free delivery on orders above certain amounts. Track your order easily from your account. Usually 2-5 business days! 📦";
+  }
+  // Payment
+  if (emmuKB.payment.some(w => m.includes(w))) {
+    return "EMMU accepts multiple payment methods! 💳 Cash on Delivery (COD), bank transfer, and online payment are all available. 100% secure checkout! 🔒";
+  }
+  // Return/Refund
+  if (emmuKB.return.some(w => m.includes(w))) {
+    return "EMMU has a customer-friendly return policy! 📋 If you're not satisfied, you can request an exchange or refund within the eligible period. Contact our support team for help! 😊";
+  }
+  // About
+  if (emmuKB.about.some(w => m.includes(w))) {
+    return "EMMU is Pakistan's premium AI-powered online store! 🇵🇰 We sell Electronics, Clothing, Bags, Jewellery, Footwear, Home & Living, and Beauty products. Plus we have online courses and daily Spin & Win games! 🚀";
+  }
+  // Products general
+  if (emmuKB.products.some(w => m.includes(w))) {
+    return "EMMU has 30+ premium products across 7 categories — Electronics, Clothing, Bags, Jewellery, Footwear, Home & Living, and Beauty! 🛒 All prices shown in USD and PKR. Browse our shop to explore! ✨";
+  }
+  // Default
+  return "Great question! 😊 I'm Bemo, EMMU's shopping assistant. I can help you with products, prices, categories, delivery, courses, and our Spin & Win game. What would you like to know about EMMU? 🛍️";
+}
+
+function dismissGreeting() {
+  const g = document.getElementById('bemo-greeting');
+  g.style.animation = 'none';
+  g.style.opacity = '0';
+  g.style.transform = 'scale(.8)';
+  g.style.transition = 'all .25s';
+  setTimeout(() => g.style.display = 'none', 250);
+}
+
+function toggleBemoChat() {
+  const chat = document.getElementById('bemo-chat');
+  bemoOpen = !bemoOpen;
+  if (bemoOpen) {
+    chat.classList.add('open');
+    dismissGreeting();
+    if (bemoHistory.length === 0) {
+      addBemoMsg("Hi there! 👋 I'm Bemo — your EMMU AI Shopping Assistant! Ask me about products, prices, delivery, courses, or anything about EMMU! 🛍️✨", 'bot');
+    }
+    setTimeout(() => document.getElementById('bemo-input').focus(), 200);
+  } else {
+    closeBemoChat();
+  }
+}
+
+function closeBemoChat() {
+  const chat = document.getElementById('bemo-chat');
+  bemoOpen = false;
+  chat.classList.remove('open');
+}
+
+function addBemoMsg(text, type) {
+  const msgs = document.getElementById('bemo-messages');
+  const div = document.createElement('div');
+  div.className = 'bemo-msg ' + type;
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  if (type !== 'typing') bemoHistory.push({ role: type === 'user' ? 'user' : 'assistant', content: text });
+  return div;
+}
+
+async function bemoSend() {
+  const input = document.getElementById('bemo-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addBemoMsg(text, 'user');
+
+  const typing = addBemoMsg('● ● ●', 'typing');
+
+  // Try Anthropic API first (works if backend proxy available)
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 300,
+        system: `You are Bemo, a cute, friendly, and enthusiastic AI shopping assistant for EMMU — Pakistan's premium AI-powered online store. 
+
+EMMU sells:
+- Electronics: AI Smart Watch ($45/PKR 12,600), Wireless Earbuds Pro ($32/PKR 8,960)
+- Clothing: Floral Lawn Suit ($12/PKR 3,360) and more fashion
+- Bags: Premium Leather Handbag ($30/PKR 8,400)
+- Jewellery: Gold Hoop Earrings ($10/PKR 2,800)
+- Footwear: Running Shoes Pro ($27/PKR 7,560)
+- Beauty: Vitamin C Serum ($8/PKR 2,240)
+- Home & Living: Aesthetic Mug Set ($6/PKR 1,680)
+
+EMMU also has:
+- Learn & Earn section: 10+ online courses, some FREE, freelancing guides
+- Spin & Win: daily game for discounts and prizes
+- Fast delivery across Pakistan, COD available
+
+RULES:
+1. ALWAYS respond in English only
+2. ONLY answer questions related to EMMU — products, shopping, delivery, courses, spin & win
+3. If asked about unrelated topics, politely redirect to EMMU
+4. Be warm, cute, enthusiastic with emojis
+5. Keep replies to 2-3 sentences max
+6. Never mention competitors`,
+        messages: bemoHistory.filter(m => m.role === 'user' || m.role === 'assistant').slice(-6)
+      })
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      typing.remove();
+      const reply = data.content?.[0]?.text || getSmartReply(text);
+      addBemoMsg(reply, 'bot');
+      return;
+    }
+  } catch (e) {
+    // API not available — use smart local replies
+  }
+
+  // Smart local fallback (always works!)
+  setTimeout(() => {
+    typing.remove();
+    addBemoMsg(getSmartReply(text), 'bot');
+  }, 600);
+}
+
+document.getElementById('bemo-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') bemoSend();
+});
+
+// Auto dismiss greeting after 6 seconds
+setTimeout(() => {
+  const g = document.getElementById('bemo-greeting');
+  if (g && g.style.display !== 'none') dismissGreeting();
+}, 6000);
+</script>
+
+<!-- CART OVERLAY -->
+<!-- QUICK VIEW MODAL -->
+<div class="qv-modal" id="qvModal">
+  <div class="qv-backdrop" onclick="closeQV()"></div>
+  <div class="qv-box">
+    <button class="qv-close" onclick="closeQV()">✕</button>
+    <div class="qv-img"><img id="qvImg" src="" alt=""/></div>
+    <p class="qv-cat" id="qvCat"></p>
+    <h3 class="qv-name" id="qvName"></h3>
+    <p class="qv-rating" id="qvRating"></p>
+    <p class="qv-price" id="qvPrice"></p>
+    <div class="qv-actions">
+      <button class="qv-btn-cart" id="qvAddBtn">Add to Cart</button>
+      <button class="qv-btn-vc" onclick="viewCart()">View Cart</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== QUICK VIEW =====
+function qvOpen(e, btn) {
+  e.preventDefault();
+  const card = btn.closest('.product-card');
+  const img = card.querySelector('img');
+  const cat = card.querySelector('.product-cat')?.textContent || '';
+  const name = card.querySelector('h3')?.textContent || '';
+  const rating = card.querySelector('.product-rating')?.textContent || '';
+  const priceEl = card.querySelector('.product-price');
+  const price = priceEl?.textContent?.trim() || '';
+  const usdMatch = price.match(/\$[\d.]+/);
+  const usd = usdMatch ? usdMatch[0] : '$0';
+
+  document.getElementById('qvImg').src = img ? img.src : '';
+  document.getElementById('qvCat').textContent = cat;
+  document.getElementById('qvName').textContent = name;
+  document.getElementById('qvRating').textContent = rating;
+  document.getElementById('qvPrice').textContent = price;
+  document.getElementById('qvAddBtn').onclick = () => {
+    addToCart(name, usd, img ? img.src : '');
+    closeQV();
+    viewCart();
+  };
+  document.getElementById('qvModal').classList.add('show');
+}
+
+function closeQV() {
+  document.getElementById('qvModal').classList.remove('show');
+}
+</script>
+{% endblock %}

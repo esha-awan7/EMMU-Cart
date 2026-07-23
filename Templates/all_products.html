@@ -1,0 +1,1187 @@
+{% extends "base.html" %}
+{% block title %}All Products — EMMU{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+:root{--cream:#f5f0e8;--dark:#1a1a1a;--gold:#c9a84c;--text:#2c2c2c;--muted:#6b6b6b;--white:#fff;--radius:16px;--shadow:0 8px 32px rgba(0,0,0,0.12)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"DM Sans",sans-serif;background:var(--cream);color:var(--text)}
+a{text-decoration:none;color:inherit}
+.navbar{position:relative;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:1rem 3rem;background:var(--cream);border-bottom:1px solid rgba(0,0,0,0.08);position:sticky;top:0;z-index:100}
+.nav-logo{font-family:"Playfair Display",serif;font-size:1.6rem;font-weight:700;letter-spacing:2px}
+.nav-logo span{color:var(--gold)}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{font-size:.78rem;letter-spacing:1.5px;font-weight:500;color:var(--muted);transition:color .2s}
+.nav-links a:hover{color:var(--dark)}
+.dropdown{position:relative}
+.dropdown-menu{display:none;position:absolute;z-index:600;top:100%;left:0;background:var(--white);border-radius:12px;box-shadow:var(--shadow);padding:.8rem;min-width:200px;z-index:200}
+.dropdown:hover .dropdown-menu{display:flex;flex-direction:column;gap:.3rem}
+.dropdown-menu a{padding:.5rem 1rem;border-radius:8px;font-size:.85rem;transition:background .2s}
+.dropdown-menu a:hover{background:var(--cream)}
+.nav-icons{display:flex;align-items:center;gap:1rem}
+.icon-btn{font-size:.9rem;position:relative;padding:.3rem;cursor:pointer}
+.cart-badge{position:absolute;top:-6px;right:-8px;background:var(--gold);color:#fff;font-size:.6rem;font-weight:700;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.btn-primary{display:inline-block;padding:.85rem 2rem;background:var(--dark);color:var(--white);border-radius:50px;font-size:.9rem;font-weight:500;transition:all .2s}
+.btn-primary:hover{background:#333;transform:translateY(-2px)}
+.btn-outline{display:inline-block;padding:.85rem 2rem;background:transparent;color:var(--dark);border:1.5px solid var(--dark);border-radius:50px;font-size:.9rem;font-weight:500;transition:all .2s}
+.btn-outline:hover{background:var(--dark);color:#fff}
+.btn-outline-white{display:inline-block;padding:.85rem 2rem;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);border-radius:50px;font-size:.9rem;font-weight:500;transition:all .2s}
+.btn-gold{display:inline-block;padding:.7rem 1.5rem;background:var(--gold);color:var(--dark);border-radius:50px;font-size:.85rem;font-weight:600;transition:background .2s}
+.hero{display:grid;grid-template-columns:1fr 1fr;min-height:88vh;overflow:hidden}
+.hero-left{display:flex;flex-direction:column;justify-content:center;padding:5rem 4rem;background:var(--cream)}
+.hero-tag{display:inline-block;background:var(--gold);color:var(--dark);font-size:.72rem;letter-spacing:2px;font-weight:600;padding:.5rem 1.2rem;border-radius:50px;margin-bottom:2rem;width:fit-content}
+.hero-title{font-family:"Playfair Display",serif;font-size:clamp(3rem,5vw,5rem);line-height:1.1;margin-bottom:1.5rem}
+.hero-title em{font-style:italic;color:var(--gold)}
+.hero-sub{font-size:1rem;color:var(--muted);line-height:1.7;max-width:420px;margin-bottom:2.5rem}
+.hero-btns{display:flex;gap:1rem;margin-bottom:3rem;flex-wrap:wrap}
+.hero-stats{display:flex;gap:2.5rem}
+.stat strong{display:block;font-family:"Playfair Display",serif;font-size:1.5rem}
+.stat span{font-size:.78rem;color:var(--muted);letter-spacing:1px}
+.hero-right{background:var(--dark);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.hero-right::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 60% 40%,rgba(201,168,76,.15) 0%,transparent 60%)}
+.hero-card{background:rgba(255,255,255,.05);border:1px solid rgba(201,168,76,.3);border-radius:24px;padding:2rem;text-align:center;backdrop-filter:blur(10px);z-index:1;max-width:280px}
+.hero-card-img{width:160px;height:160px;object-fit:contain;border-radius:12px;background:rgba(255,255,255,0.08);padding:10px;margin:0 auto 1.2rem;display:block}
+.hero-card-label{color:#fff;font-size:1.2rem;font-weight:600;margin-bottom:.5rem}
+.hero-card-price{color:var(--gold);font-family:"Playfair Display",serif;font-size:1.4rem;font-weight:700;margin-bottom:1.5rem}
+.floating-badge{position:absolute;background:var(--gold);color:var(--dark);font-size:.75rem;font-weight:600;padding:.5rem 1.2rem;border-radius:50px;z-index:2}
+.badge-top{top:15%;right:8%;animation:float 3s ease-in-out infinite}
+.badge-bottom{bottom:15%;left:8%;animation:float 3s ease-in-out infinite .5s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.features-strip{display:flex;justify-content:center;gap:2.5rem;padding:1.5rem 3rem;background:var(--dark);flex-wrap:wrap}
+.feature-item{display:flex;align-items:center;gap:.6rem;color:rgba(255,255,255,.8);font-size:.82rem;letter-spacing:.5px}
+.section{padding:4rem 3rem}
+.bg-light{background:var(--white)}
+.section-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2.5rem;flex-wrap:wrap;gap:1rem}
+.section-header h2{font-family:"Playfair Display",serif;font-size:2rem}
+.section-header h2 em{color:var(--gold);font-style:italic}
+.see-all{font-size:.82rem;color:var(--gold);font-weight:600;letter-spacing:1px}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem}
+.cat-card{background:var(--white);border-radius:var(--radius);padding:1.5rem;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.06);transition:transform .2s,box-shadow .2s;display:block}
+.cat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.cat-card span{font-size:2.5rem;display:block;margin-bottom:.8rem}
+.cat-card h4{font-size:.95rem;font-weight:600;margin-bottom:.3rem}
+.cat-card p{font-size:.78rem;color:var(--muted)}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.5rem}
+.product-card{background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s;position:relative;display:block}
+.product-card:hover{transform:translateY(-6px);box-shadow:0 16px 48px rgba(0,0,0,.16)}
+.product-badge{position:absolute;top:1rem;left:1rem;background:var(--gold);color:var(--dark);font-size:.68rem;font-weight:700;padding:.3rem .8rem;border-radius:50px;z-index:1}
+.product-img{background:#f8f8f8;display:flex;align-items:center;justify-content:center;height:200px;overflow:hidden}
+.product-img img{width:100%;height:100%;object-fit:contain;padding:12px}
+.product-info{padding:1.2rem}
+.product-cat{font-size:.7rem;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.product-info h3{font-family:"Playfair Display",serif;font-size:1rem;margin:.3rem 0 .4rem}
+.product-rating{font-size:.78rem;color:var(--gold);margin-bottom:.5rem}
+.product-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.5rem}
+.product-price{font-family:"Playfair Display",serif;font-size:1.05rem;font-weight:700}
+.price-pkr{font-size:.72rem;color:var(--muted);font-family:"DM Sans",sans-serif;font-weight:400;display:block;margin-top:2px}
+.add-btn{background:var(--dark);color:var(--white);border:none;padding:.45rem 1rem;border-radius:50px;font-size:.78rem;font-weight:500;cursor:pointer;transition:background .2s}
+.add-btn:hover{background:var(--gold);color:var(--dark)}
+.learn-earn-banner{display:grid;grid-template-columns:1fr 1fr;background:var(--dark);padding:5rem 4rem;gap:3rem;align-items:center}
+.le-left h2{font-family:"Playfair Display",serif;font-size:2.5rem;color:#fff;margin:1rem 0}
+.le-left h2 em{color:var(--gold);font-style:italic}
+.le-left p{color:rgba(255,255,255,.6);margin-bottom:2rem;line-height:1.7}
+.le-btns{display:flex;gap:1rem;flex-wrap:wrap}
+.le-right{display:flex;gap:2rem;justify-content:center;flex-wrap:wrap}
+.le-stat{text-align:center;color:#fff}
+.le-num{font-family:"Playfair Display",serif;font-size:2.5rem;color:var(--gold);font-weight:700}
+.le-stat div:last-child{font-size:.85rem;color:rgba(255,255,255,.6);margin-top:.3rem}
+.spin-promo{background:linear-gradient(135deg,var(--gold) 0%,#a07830 100%);text-align:center}
+.spin-promo-inner h2{font-family:"Playfair Display",serif;font-size:2.2rem;color:var(--dark);margin:1rem 0}
+.spin-promo-inner h2 em{font-style:italic}
+.spin-promo-inner p{color:rgba(0,0,0,.6);margin-bottom:2rem}
+.spin-emoji{font-size:4rem}
+.footer{background:var(--dark);color:rgba(255,255,255,.6);padding:3rem}
+.footer-inner{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem;margin-bottom:2rem}
+.footer-logo{font-family:"Playfair Display",serif;font-size:1.3rem;color:#fff;letter-spacing:2px;margin-bottom:.5rem}
+.footer-logo span{color:var(--gold)}
+.footer-brand p{font-size:.85rem;line-height:1.7}
+.footer-col h4{color:#fff;font-size:.85rem;letter-spacing:1px;margin-bottom:1rem}
+.footer-col{display:flex;flex-direction:column;gap:.5rem}
+.footer-col a{font-size:.83rem;transition:color .2s}
+.footer-col a:hover{color:var(--gold)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.1);padding-top:1.5rem;text-align:center;font-size:.8rem}
+.fade-in{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.fade-in.visible{opacity:1;transform:none}
+
+
+    /* ===== ALL PRODUCTS PAGE STYLES ===== */
+    .page-hero {
+      background: var(--dark);
+      color: var(--white);
+      text-align: center;
+      padding: 4rem 2rem 3rem;
+    }
+    .page-hero h1 {
+      font-family: "Playfair Display", serif;
+      font-size: 2.8rem;
+      color: var(--gold);
+      margin-bottom: .5rem;
+    }
+    .page-hero p {
+      color: rgba(255,255,255,.7);
+      font-size: 1rem;
+    }
+
+    /* Filter bar */
+    /* Search bar */
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--white);
+      border: 2px solid var(--gold);
+      border-radius: 50px;
+      padding: .4rem 1rem;
+      gap: .4rem;
+      min-width: 220px;
+    }
+    .search-wrap input {
+      border: none;
+      outline: none;
+      font-family: "DM Sans", sans-serif;
+      font-size: .85rem;
+      background: transparent;
+      width: 100%;
+      color: var(--dark);
+    }
+    .search-icon { font-size: .9rem; }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .6rem;
+      justify-content: center;
+      padding: 2rem 2rem 1rem;
+      background: var(--cream);
+      position: sticky;
+      top: 70px;
+      z-index: 50;
+      border-bottom: 1px solid rgba(0,0,0,.08);
+    }
+    .filter-btn {
+      padding: .5rem 1.2rem;
+      border: 2px solid var(--gold);
+      background: transparent;
+      color: var(--dark);
+      border-radius: 50px;
+      font-family: "DM Sans", sans-serif;
+      font-size: .82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--gold);
+      color: var(--white);
+    }
+
+    /* Category sections */
+    .all-products-wrapper {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+    .cat-section {
+      margin-bottom: 3.5rem;
+    }
+    .cat-section.hidden { display: none; }
+    .cat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.4rem;
+      padding-bottom: .6rem;
+      border-bottom: 2px solid var(--gold);
+    }
+    .cat-header h2 {
+      font-family: "Playfair Display", serif;
+      font-size: 1.6rem;
+      color: var(--dark);
+    }
+    .view-all-link {
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--gold);
+      transition: opacity .2s;
+    }
+    .view-all-link:hover { opacity: .75; }
+
+    /* Product grid - 4 columns */
+    .prod-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.4rem;
+    }
+    @media(max-width:1100px){ .prod-grid{ grid-template-columns: repeat(3,1fr); } }
+    @media(max-width:768px){ .prod-grid{ grid-template-columns: repeat(2,1fr); } }
+    @media(max-width:480px){ .prod-grid{ grid-template-columns: 1fr; } }
+
+    /* Product card */
+    .prod-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,.07);
+      transition: transform .25s, box-shadow .25s;
+    }
+    .prod-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 36px rgba(0,0,0,.13);
+    }
+    .prod-img-wrap {
+      position: relative;
+      overflow: hidden;
+      height: 200px;
+      background: #f8f5f0;
+    }
+    .prod-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .4s;
+    }
+    .prod-card:hover .prod-img-wrap img { transform: scale(1.06); }
+
+    .img-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      gap: .5rem;
+      background: linear-gradient(135deg, #f5f0e8, #ede8de);
+    }
+    .img-placeholder span {
+      font-size: .75rem;
+      font-family: "DM Sans", sans-serif;
+      color: var(--muted);
+    }
+
+    .prod-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity .25s;
+    }
+    .prod-card:hover .prod-overlay { opacity: 1; }
+    .btn-quick {
+      background: var(--white);
+      color: var(--dark);
+      border: none;
+      padding: .55rem 1.3rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: .8rem;
+      cursor: pointer;
+      font-family: "DM Sans", sans-serif;
+      transition: background .2s;
+    }
+    .btn-quick:hover { background: var(--gold); color: var(--white); }
+
+    .prod-info {
+      padding: 1rem;
+    }
+    .prod-info h4 {
+      font-family: "Playfair Display", serif;
+      font-size: .95rem;
+      margin-bottom: .3rem;
+      color: var(--dark);
+      line-height: 1.3;
+    }
+    .prod-desc {
+      font-size: .75rem;
+      color: var(--muted);
+      margin-bottom: .6rem;
+      line-height: 1.4;
+    }
+    .prod-price {
+      display: flex;
+      align-items: baseline;
+      gap: .5rem;
+      margin-bottom: .7rem;
+    }
+    .price-usd {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--dark);
+    }
+    .price-pkr {
+      font-size: .75rem;
+      color: var(--muted);
+    }
+    .prod-actions {
+      display: flex;
+      gap: .5rem;
+    }
+    .btn-cart {
+      flex: 1;
+      background: var(--dark);
+      color: var(--white);
+      border: none;
+      padding: .5rem;
+      border-radius: 8px;
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: "DM Sans", sans-serif;
+      transition: background .2s;
+    }
+    .btn-cart:hover { background: var(--gold); }
+    .btn-view-cart {
+      background: transparent;
+      color: var(--gold);
+      border: 2px solid var(--gold);
+      padding: .5rem .8rem;
+      border-radius: 8px;
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: "DM Sans", sans-serif;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .btn-view-cart:hover { background: var(--gold); color: var(--white); }
+
+    /* Quick view modal */
+    .qv-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      align-items: center;
+      justify-content: center;
+    }
+    .qv-modal.show { display: flex; }
+    .qv-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,.5);
+    }
+    .qv-box {
+      position: relative;
+      background: var(--white);
+      border-radius: 20px;
+      padding: 2rem;
+      width: 380px;
+      max-width: 90vw;
+      z-index: 1;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    .qv-box h3 { font-family: "Playfair Display", serif; font-size: 1.3rem; margin-bottom: .4rem; }
+    .qv-box .qv-desc { color: var(--muted); font-size: .9rem; margin-bottom: 1rem; }
+    .qv-box .qv-price { font-size: 1.2rem; font-weight: 700; color: var(--gold); margin-bottom: 1.2rem; }
+    .qv-close { position: absolute; top: 1rem; right: 1.2rem; background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--muted); }
+    .qv-btn { width: 100%; background: var(--dark); color: var(--white); border: none; padding: .8rem; border-radius: 10px; font-weight: 700; cursor: pointer; font-family: "DM Sans", sans-serif; font-size: .95rem; transition: background .2s; }
+    .qv-btn:hover { background: var(--gold); }
+
+    /* Cart badge update */
+    .cart-badge { background: var(--gold) !important; color: var(--white); }
+  
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- PAGE HERO -->
+<section class="page-hero">
+  <h1>All Products</h1>
+  <p>Explore EMMU's premium collections — 7 categories, handpicked for you ✨</p>
+</section>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search products..." oninput="searchProducts(this.value)"/>
+  </div>
+  <button class="filter-btn active" data-cat="all">All</button>
+    <button class="filter-btn" data-cat="electronics">⚡ Electronics</button>
+    <button class="filter-btn" data-cat="clothing">👗 Clothing</button>
+    <button class="filter-btn" data-cat="bags">👜 Bags</button>
+    <button class="filter-btn" data-cat="jewellery">💍 Jewellery</button>
+    <button class="filter-btn" data-cat="footwear">👟 Footwear</button>
+    <button class="filter-btn" data-cat="home-living">🏠 Home & Living</button>
+    <button class="filter-btn" data-cat="beauty">✨ Beauty</button>
+
+</div>
+
+<!-- ALL PRODUCTS -->
+<div class="all-products-wrapper">
+  
+  <!-- ===== ELECTRONICS =====  -->
+  <section class="cat-section" data-cat="electronics" id="cat-electronics">
+    <div class="cat-header">
+      <h2>⚡ Electronics</h2>
+      <a href="{{ url_for('electronics') }}" class="view-all-link">View All Electronics →</a>
+    </div>
+    <div class="prod-grid">
+      
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/electronics/smart-door-lock.jpg" alt="Smart Door Lock" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Smart Door Lock', '$90', 'PKR 24,999', 'AI-powered smart security lock')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Smart Door Lock</h4>
+            <p class="prod-desc">AI-powered smart security lock</p>
+            <div class="prod-price">
+              <span class="price-usd">$90</span>
+              <span class="price-pkr">PKR 24,999</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Smart Door Lock', '$90')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/electronics/alexa-smart-hub.jpg" alt="Alexa Smart Hub" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Alexa Smart Hub', '$68', 'PKR 18,999', 'Voice-controlled smart home hub')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Alexa Smart Hub</h4>
+            <p class="prod-desc">Voice-controlled smart home hub</p>
+            <div class="prod-price">
+              <span class="price-usd">$68</span>
+              <span class="price-pkr">PKR 18,999</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Alexa Smart Hub', '$68')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/electronics/bluetooth-portable-speaker.jpg" alt="Bluetooth Speaker" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Bluetooth Speaker', '$32', 'PKR 8,999', '360° rich bass sound')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Bluetooth Speaker</h4>
+            <p class="prod-desc">360° rich bass sound</p>
+            <div class="prod-price">
+              <span class="price-usd">$32</span>
+              <span class="price-pkr">PKR 8,999</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Bluetooth Speaker', '$32')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/electronics/action-camera-kit.jpg" alt="Action Camera Kit" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Action Camera Kit', '$126', 'PKR 34,999', '4K ultra-wide adventure camera')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Action Camera Kit</h4>
+            <p class="prod-desc">4K ultra-wide adventure camera</p>
+            <div class="prod-price">
+              <span class="price-usd">$126</span>
+              <span class="price-pkr">PKR 34,999</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Action Camera Kit', '$126')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+    </div>
+  </section>
+<!-- ===== CLOTHING ===== -->
+  <section class="cat-section" data-cat="clothing" id="cat-clothing">
+    <div class="cat-header">
+      <h2>👗 Clothing</h2>
+      <a href="{{ url_for('clothes') }}" class="view-all-link">View All Clothing →</a>
+    </div>
+    <div class="prod-grid">
+      
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/clothes/teal-embroidered-kurti-set.webp" alt="Teal Embroidered Kurti Set" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Teal Embroidered Kurti Set', '$11', 'PKR 3,200', 'Elegant embroidered ethnic wear')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Teal Embroidered Kurti Set</h4>
+            <p class="prod-desc">Elegant embroidered ethnic wear</p>
+            <div class="prod-price">
+              <span class="price-usd">$11</span>
+              <span class="price-pkr">PKR 3,200</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Teal Embroidered Kurti Set', '$11')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/clothes/hot-pink-anarkali-suit.webp" alt="Hot Pink Anarkali Suit" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Hot Pink Anarkali Suit', '$16', 'PKR 4,500', 'Vibrant festive occasion dress')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Hot Pink Anarkali Suit</h4>
+            <p class="prod-desc">Vibrant festive occasion dress</p>
+            <div class="prod-price">
+              <span class="price-usd">$16</span>
+              <span class="price-pkr">PKR 4,500</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Hot Pink Anarkali Suit', '$16')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/clothes/mint-green-formal-suit.webp" alt="Mint Green Formal Suit" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Mint Green Formal Suit', '$21', 'PKR 5,800', 'Sophisticated formal look')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Mint Green Formal Suit</h4>
+            <p class="prod-desc">Sophisticated formal look</p>
+            <div class="prod-price">
+              <span class="price-usd">$21</span>
+              <span class="price-pkr">PKR 5,800</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Mint Green Formal Suit', '$21')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/clothes/maroon-embroidered-3-piece.webp" alt="Maroon Embroidered 3-Piece" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Maroon Embroidered 3-Piece', '$15', 'PKR 4,200', 'Classic bridal-style embroidery')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Maroon Embroidered 3-Piece</h4>
+            <p class="prod-desc">Classic bridal-style embroidery</p>
+            <div class="prod-price">
+              <span class="price-usd">$15</span>
+              <span class="price-pkr">PKR 4,200</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Maroon Embroidered 3-Piece', '$15')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+    </div>
+  </section>
+
+  <!-- ===== BAGS ===== -->
+  <section class="cat-section" data-cat="bags" id="cat-bags">
+    <div class="cat-header">
+      <h2>👜 Bags</h2>
+      <a href="{{ url_for('bags') }}" class="view-all-link">View All Bags →</a>
+    </div>
+    <div class="prod-grid">
+      
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/bags/grey-woven-tassel-handbag.jpg" alt="Grey Woven Tassel Handbag" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Grey Woven Tassel Handbag', '$35', 'PKR 9,800', 'Elegant grey woven leather')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Grey Woven Tassel Handbag</h4>
+            <p class="prod-desc">Elegant grey woven leather</p>
+            <div class="prod-price">
+              <span class="price-usd">$35</span>
+              <span class="price-pkr">PKR 9,800</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Grey Woven Tassel Handbag', '$35')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/bags/brown-vintage-leather-handbag.jpg" alt="Brown Vintage Leather Handbag" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Brown Vintage Leather Handbag', '$35', 'PKR 9,800', 'Rich tan vintage leather')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Brown Vintage Leather Handbag</h4>
+            <p class="prod-desc">Rich tan vintage leather</p>
+            <div class="prod-price">
+              <span class="price-usd">$35</span>
+              <span class="price-pkr">PKR 9,800</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Brown Vintage Leather Handbag', '$35')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/bags/camel-soft-leather-hobo-bag.jpg" alt="Camel Soft Hobo Bag" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Camel Soft Hobo Bag', '$35', 'PKR 9,800', 'Slouchy casual style')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Camel Soft Hobo Bag</h4>
+            <p class="prod-desc">Slouchy casual style</p>
+            <div class="prod-price">
+              <span class="price-usd">$35</span>
+              <span class="price-pkr">PKR 9,800</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Camel Soft Hobo Bag', '$35')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/bags/dark-brown-monogram-shoulder-bag.jpg" alt="Monogram Shoulder Bag" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Monogram Shoulder Bag', '$42', 'PKR 11,760', 'Classic monogram print')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Monogram Shoulder Bag</h4>
+            <p class="prod-desc">Classic monogram print</p>
+            <div class="prod-price">
+              <span class="price-usd">$42</span>
+              <span class="price-pkr">PKR 11,760</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Monogram Shoulder Bag', '$42')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+    </div>
+  </section>
+
+  <!-- ===== JEWELLERY ===== -->
+  <section class="cat-section" data-cat="jewellery" id="cat-jewellery">
+    <div class="cat-header">
+      <h2>💍 Jewellery</h2>
+      <a href="{{ url_for('jewellery') }}" class="view-all-link">View All Jewellery →</a>
+    </div>
+    <div class="prod-grid">
+      
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/jewellery/move-cord-bracelet-classic-set.jpg" alt="Pearl Monogram Necklace Set" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Pearl Monogram Necklace Set', '$15', 'PKR 4,170', 'Necklace & earring combo')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Pearl Monogram Necklace Set</h4>
+            <p class="prod-desc">Necklace & earring combo</p>
+            <div class="prod-price">
+              <span class="price-usd">$15</span>
+              <span class="price-pkr">PKR 4,170</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Pearl Monogram Necklace Set', '$15')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/jewellery/happy-pink-heart-necklace-earring-set.jpg" alt="Crystal Clover Pearl Earrings" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Crystal Clover Pearl Earrings', '$9', 'PKR 2,502', 'Delicate clover drop design')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Crystal Clover Pearl Earrings</h4>
+            <p class="prod-desc">Delicate clover drop design</p>
+            <div class="prod-price">
+              <span class="price-usd">$9</span>
+              <span class="price-pkr">PKR 2,502</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Crystal Clover Pearl Earrings', '$9')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/jewellery/crystal-clover-pearl-drop-earrings.jpg" alt="Pearl Crown Star Ring" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Pearl Crown Star Ring', '$11', 'PKR 3,058', 'Elegant crown star motif')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Pearl Crown Star Ring</h4>
+            <p class="prod-desc">Elegant crown star motif</p>
+            <div class="prod-price">
+              <span class="price-usd">$11</span>
+              <span class="price-pkr">PKR 3,058</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Pearl Crown Star Ring', '$11')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/jewellery/full-lucky-charm-jewellery-set.jpg" alt="Lucky Charm Pendant Necklace" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Lucky Charm Pendant Necklace', '$10', 'PKR 2,780', 'Dainty charm pendant')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Lucky Charm Pendant Necklace</h4>
+            <p class="prod-desc">Dainty charm pendant</p>
+            <div class="prod-price">
+              <span class="price-usd">$10</span>
+              <span class="price-pkr">PKR 2,780</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Lucky Charm Pendant Necklace', '$10')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTWEAR ===== -->
+  <section class="cat-section" data-cat="footwear" id="cat-footwear">
+    <div class="cat-header">
+      <h2>👟 Footwear</h2>
+      <a href="{{ url_for('footwear') }}" class="view-all-link">View All Footwear →</a>
+    </div>
+    <div class="prod-grid">
+      
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/footwear/classic-black-leather-loafers.jpg" alt="Classic Black Leather Loafers" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Classic Black Leather Loafers', '$22', 'PKR 6,160', 'Premium pebbled leather')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Classic Black Leather Loafers</h4>
+            <p class="prod-desc">Premium pebbled leather</p>
+            <div class="prod-price">
+              <span class="price-usd">$22</span>
+              <span class="price-pkr">PKR 6,160</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Classic Black Leather Loafers', '$22')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/footwear/croc-tassel-slip-on-loafers.jpg" alt="Croc Tassel Slip-On Loafers" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Croc Tassel Slip-On Loafers', '$22', 'PKR 6,160', 'Patent croc-embossed style')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Croc Tassel Slip-On Loafers</h4>
+            <p class="prod-desc">Patent croc-embossed style</p>
+            <div class="prod-price">
+              <span class="price-usd">$22</span>
+              <span class="price-pkr">PKR 6,160</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Croc Tassel Slip-On Loafers', '$22')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/footwear/sport-fashion-white-sneakers.jpg" alt="Sport Fashion Sneakers" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Sport Fashion Sneakers', '$18', 'PKR 5,040', 'Bold tri-colour sole')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Sport Fashion Sneakers</h4>
+            <p class="prod-desc">Bold tri-colour sole</p>
+            <div class="prod-price">
+              <span class="price-usd">$18</span>
+              <span class="price-pkr">PKR 5,040</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Sport Fashion Sneakers', '$18')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/footwear/classic-brown-high-top-boots.jpg" alt="Classic Brown High-Top Boots" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Classic Brown High-Top Boots', '$28', 'PKR 7,840', 'Suede with metal buckle')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Classic Brown High-Top Boots</h4>
+            <p class="prod-desc">Suede with metal buckle</p>
+            <div class="prod-price">
+              <span class="price-usd">$28</span>
+              <span class="price-pkr">PKR 7,840</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Classic Brown High-Top Boots', '$28')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+    </div>
+  </section>
+
+  <!-- ===== HOME & LIVING ===== -->
+  <section class="cat-section" data-cat="home-living" id="cat-home-living">
+    <div class="cat-header">
+      <h2>🏠 Home & Living</h2>
+      <a href="{{ url_for('home_living') }}" class="view-all-link">View All Home & Living →</a>
+    </div>
+    <div class="prod-grid">
+      
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/home_living/acrylic-makeup-organizer.jpg" alt="Acrylic Makeup Organizer" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Acrylic Makeup Organizer', '$18', 'PKR 5,004', 'Crystal-clear luxury organizer')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Acrylic Makeup Organizer</h4>
+            <p class="prod-desc">Crystal-clear luxury organizer</p>
+            <div class="prod-price">
+              <span class="price-usd">$18</span>
+              <span class="price-pkr">PKR 5,004</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Acrylic Makeup Organizer', '$18')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/home_living/rustic-coat-rack-bench-set.jpg" alt="Rustic Coat Rack & Bench" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Rustic Coat Rack & Bench', '$45', 'PKR 12,510', 'Farmhouse style entryway')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Rustic Coat Rack & Bench</h4>
+            <p class="prod-desc">Farmhouse style entryway</p>
+            <div class="prod-price">
+              <span class="price-usd">$45</span>
+              <span class="price-pkr">PKR 12,510</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Rustic Coat Rack & Bench', '$45')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/home_living/hand-woven-jute-storage-basket.jpg" alt="Jute Storage Basket" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Jute Storage Basket', '$22', 'PKR 6,116', 'Natural jute eco storage')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Jute Storage Basket</h4>
+            <p class="prod-desc">Natural jute eco storage</p>
+            <div class="prod-price">
+              <span class="price-usd">$22</span>
+              <span class="price-pkr">PKR 6,116</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Jute Storage Basket', '$22')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/home_living/expandable-bamboo-drawer-organizer.jpg" alt="Marble Coasters Gold Inlay" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Marble Coasters Gold Inlay', '$28', 'PKR 7,784', 'Luxurious marble finish')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Marble Coasters Gold Inlay</h4>
+            <p class="prod-desc">Luxurious marble finish</p>
+            <div class="prod-price">
+              <span class="price-usd">$28</span>
+              <span class="price-pkr">PKR 7,784</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Marble Coasters Gold Inlay', '$28')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+    </div>
+  </section>
+
+  <!-- ===== BEAUTY ===== -->
+  <section class="cat-section" data-cat="beauty" id="cat-beauty">
+    <div class="cat-header">
+      <h2>✨ Beauty</h2>
+      <a href="{{ url_for('beauty') }}" class="view-all-link">View All Beauty →</a>
+    </div>
+    <div class="prod-grid">
+      
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/beauty/anti-acne-serum.jpg" alt="Anti-Acne Serum" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Anti-Acne Serum', '$14', 'PKR 3,892', 'Clear skin formula')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Anti-Acne Serum</h4>
+            <p class="prod-desc">Clear skin formula</p>
+            <div class="prod-price">
+              <span class="price-usd">$14</span>
+              <span class="price-pkr">PKR 3,892</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Anti-Acne Serum', '$14')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/beauty/hand-foot-whitening-cream.jpg" alt="Hand & Foot Whitening Cream" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Hand & Foot Whitening Cream', '$12', 'PKR 3,336', 'Brightening moisturizer')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Hand & Foot Whitening Cream</h4>
+            <p class="prod-desc">Brightening moisturizer</p>
+            <div class="prod-price">
+              <span class="price-usd">$12</span>
+              <span class="price-pkr">PKR 3,336</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Hand & Foot Whitening Cream', '$12')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/beauty/enzyme-green-tea-powder-cleanser.jpg" alt="Green Tea Powder Cleanser" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Green Tea Powder Cleanser', '$16', 'PKR 4,448', 'Gentle foaming cleanser')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Green Tea Powder Cleanser</h4>
+            <p class="prod-desc">Gentle foaming cleanser</p>
+            <div class="prod-price">
+              <span class="price-usd">$16</span>
+              <span class="price-pkr">PKR 4,448</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Green Tea Powder Cleanser', '$16')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="/static/images/beauty/protein-silk-skin-cream.jpg" alt="Protein Silk Skin Cream" loading="lazy">
+            <div class="prod-overlay">
+              <button class="btn-quick" onclick="qvFromCard(this, 'Protein Silk Skin Cream', '$18', 'PKR 5,004', 'Deep silk hydration')">Quick View</button>
+            </div>
+          </div>
+          <div class="prod-info">
+            <h4>Protein Silk Skin Cream</h4>
+            <p class="prod-desc">Deep silk hydration</p>
+            <div class="prod-price">
+              <span class="price-usd">$18</span>
+              <span class="price-pkr">PKR 5,004</span>
+            </div>
+            <div class="prod-actions">
+              <button class="btn-cart" onclick="addAllCart(this, 'Protein Silk Skin Cream', '$18')">Add to Cart</button>
+              <button class="btn-view-cart" onclick="viewCart()">View Cart</button>
+            </div>
+          </div>
+        </div>
+    </div>
+  </section>
+
+</div>
+
+
+
+<!-- CART OVERLAY -->
+<!-- QUICK VIEW MODAL -->
+<div class="qv-modal" id="qvModal">
+  <div class="qv-backdrop" onclick="closeQV()"></div>
+  <div class="qv-box">
+    <button class="qv-close" onclick="closeQV()">✕</button>
+    <div id="qvImgWrap" style="width:100%;height:200px;border-radius:12px;overflow:hidden;margin-bottom:1rem;background:#f8f5f0;display:flex;align-items:center;justify-content:center;">
+      <img id="qvImg" src="" alt="" style="width:100%;height:100%;object-fit:cover;display:none;"/>
+      <span id="qvImgPlaceholder" style="font-size:2rem;">🛍️</span>
+    </div>
+    <h3 id="qvName"></h3>
+    <p class="qv-desc" id="qvDesc"></p>
+    <p class="qv-price" id="qvPrice"></p>
+    <button class="qv-btn" id="qvAddBtn">Add to Cart</button>
+  </div>
+</div>
+
+<script>
+// ===== CART LOGIC =====
+// Card ke andar wali image dhoond kar sahi tarah base.html ke global addToCart ko bhejta hai
+function addAllCart(btn, name, price) {
+  const card = btn.closest('.prod-card');
+  const imgEl = card ? card.querySelector('img') : null;
+  addToCart(name, price, imgEl ? imgEl.src : '');
+}
+
+// ===== QUICK VIEW =====
+function qvFromCard(btn, name, price, pkr, desc) {
+  const card = btn.closest('.prod-card');
+  const img = card.querySelector('img');
+  const imgSrc = img ? img.src : '';
+  quickView(name, price, pkr, desc, imgSrc);
+}
+
+function quickView(name, price, pkr, desc, imgSrc) {
+  document.getElementById('qvName').textContent = name;
+  document.getElementById('qvDesc').textContent = desc;
+  document.getElementById('qvPrice').textContent = price + ' / ' + pkr;
+  document.getElementById('qvAddBtn').onclick = () => { addToCart(name, price, imgSrc); closeQV(); viewCart(); };
+  // Show image
+  const img = document.getElementById('qvImg');
+  const placeholder = document.getElementById('qvImgPlaceholder');
+  if (imgSrc) {
+    img.src = imgSrc;
+    img.style.display = 'block';
+    placeholder.style.display = 'none';
+  } else {
+    img.style.display = 'none';
+    placeholder.style.display = 'block';
+  }
+  document.getElementById('qvModal').classList.add('show');
+}
+
+function closeQV() {
+  document.getElementById('qvModal').classList.remove('show');
+}
+
+
+function focusSearch(e) {
+  e.preventDefault();
+  const bar = document.getElementById('searchInput');
+  if (bar) {
+    bar.scrollIntoView({behavior:'smooth', block:'center'});
+    setTimeout(() => bar.focus(), 300);
+  }
+}
+
+// Doosre page se search icon click kar ke yahan bheja gaya ho to search bar khud focus ho jaye
+if (new URLSearchParams(window.location.search).get('focus') === 'search') {
+  const bar = document.getElementById('searchInput');
+  if (bar) {
+    setTimeout(() => { bar.scrollIntoView({behavior:'smooth', block:'center'}); bar.focus(); }, 300);
+  }
+}
+
+// ===== SEARCH =====
+function searchProducts(query) {
+  const q = query.toLowerCase().trim();
+  
+  // Reset filter buttons to "All"
+  if (q) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('[data-cat="all"]').classList.add('active');
+    document.querySelectorAll('.cat-section').forEach(s => s.classList.remove('hidden'));
+  }
+
+  document.querySelectorAll('.prod-card').forEach(card => {
+    const name = card.querySelector('h4')?.textContent.toLowerCase() || '';
+    const desc = card.querySelector('.prod-desc')?.textContent.toLowerCase() || '';
+    if (!q || name.includes(q) || desc.includes(q)) {
+      card.style.display = '';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+
+  // Hide empty category sections
+  document.querySelectorAll('.cat-section').forEach(section => {
+    const visible = [...section.querySelectorAll('.prod-card')].some(c => c.style.display !== 'none');
+    section.style.display = visible ? '' : 'none';
+  });
+}
+
+// ===== FILTER =====
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    // Clear search on filter click
+    const si = document.getElementById('searchInput');
+    if (si) si.value = '';
+    document.querySelectorAll('.prod-card').forEach(c => { c.style.display = ''; });
+    document.querySelectorAll('.cat-section').forEach(s => { s.style.display = ''; });
+  });
+});
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const cat = btn.dataset.cat;
+    document.querySelectorAll('.cat-section').forEach(section => {
+      if (cat === 'all' || section.dataset.cat === cat) {
+        section.classList.remove('hidden');
+      } else {
+        section.classList.add('hidden');
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

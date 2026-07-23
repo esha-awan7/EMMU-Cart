@@ -1,0 +1,376 @@
+{% extends "base.html" %}
+{% block title %}Order Tracking — EMMU{% endblock %}
+
+{% block extra_css %}
+<style>
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f5f4f0;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    /* HERO */
+    .hero {
+      background: #111;
+      padding: 3rem 2rem 2.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% -10%, #3d2e0d 0%, #111 65%);
+    }
+    .hero-content { position: relative; z-index: 1; }
+    .brand {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 6px;
+      color: #fff;
+      margin-bottom: 1.2rem;
+    }
+    .brand span { color: #d4a843; }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .hero h1 em { color: #d4a843; font-style: italic; }
+    .hero-sub { font-size: 13px; color: #888; margin-top: 8px; letter-spacing: 0.5px; }
+
+    /* NAV */
+    nav.order-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 1.5rem 2rem 0;
+      justify-content: center;
+    }
+    .nav-btn {
+      background: #fff;
+      border: 1px solid #e0ddd4;
+      border-radius: 20px;
+      padding: 7px 16px;
+      font-size: 12px;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      color: #666;
+      transition: all 0.2s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .nav-btn .dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #ddd; transition: background 0.2s;
+    }
+    .nav-btn.active {
+      background: #1a1a1a; color: #fff; border-color: #1a1a1a;
+    }
+    .nav-btn.active .dot { background: #d4a843; }
+    .nav-btn:hover:not(.active) { background: #f0ede6; border-color: #ccc; }
+
+    /* CARDS */
+    .cards-area {
+      padding: 1.5rem 2rem 1rem;
+      display: flex; flex-direction: column; gap: 1rem;
+      max-width: 860px; margin: 0 auto;
+    }
+
+    .order-card {
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid #e5e2d8;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .order-card.selected {
+      border: 2px solid #d4a843;
+      box-shadow: 0 4px 24px rgba(212,168,67,0.10);
+    }
+
+    .card-header {
+      padding: 1.1rem 1.4rem;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer;
+      border-bottom: 1px solid transparent;
+      transition: background 0.15s;
+    }
+    .card-header:hover { background: #faf9f5; }
+    .order-card.selected .card-header { border-bottom-color: #f0e8cc; }
+
+    .order-num {
+      font-size: 15px; font-weight: 500; color: #1a1a1a;
+    }
+    .order-id-row {
+      font-size: 11px; color: #888; margin-top: 3px;
+      display: flex; align-items: center; gap: 4px;
+    }
+
+    .status-badge {
+      font-size: 11px; padding: 4px 12px; border-radius: 20px; font-weight: 500;
+    }
+    .status-0 { background: #fef3c7; color: #92400e; }
+    .status-1 { background: #dbeafe; color: #1e40af; }
+    .status-2 { background: #ede9fe; color: #5b21b6; }
+    .status-3 { background: #fce7f3; color: #9d174d; }
+    .status-4 { background: #d1fae5; color: #065f46; }
+
+    /* CARD BODY */
+    .card-body { padding: 1.4rem; display: none; }
+    .order-card.selected .card-body { display: block; }
+
+    /* PROGRESS */
+    .progress-wrap { position: relative; margin-bottom: 1.5rem; }
+    .progress-track {
+      display: flex; align-items: flex-start;
+      position: relative;
+      padding-top: 12px;
+    }
+    .progress-line-bg {
+      position: absolute; top: 24px; left: 12px; right: 12px;
+      height: 2px; background: #e5e2d8;
+    }
+    .progress-line-fill {
+      position: absolute; top: 24px; left: 12px;
+      height: 2px; background: #d4a843; transition: width 0.6s ease;
+    }
+    .step-col {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 7px;
+      position: relative; z-index: 2;
+    }
+    .step-dot {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: #fff; border: 2px solid #ddd;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s;
+    }
+    .step-dot.done { background: #d4a843; border-color: #d4a843; }
+    .step-dot.done i { color: #fff; font-size: 12px; }
+    .step-dot.active { background: #fff; border-color: #d4a843; box-shadow: 0 0 0 4px #fef3c766; }
+    .step-dot.active i { color: #d4a843; font-size: 12px; }
+    .step-dot i { font-size: 12px; color: #bbb; }
+    .step-label { font-size: 10px; color: #999; text-align: center; line-height: 1.3; }
+    .step-label.active-lbl { color: #92400e; font-weight: 500; }
+
+    /* META */
+    .meta-row {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 1rem; font-size: 12px; color: #666;
+    }
+    .meta-item { display: flex; align-items: center; gap: 5px; }
+    .meta-item i { font-size: 13px; color: #aaa; }
+
+    /* AI BAR */
+    .ai-bar {
+      background: #faf9f5; border-radius: 10px;
+      padding: 11px 14px; font-size: 12px; color: #666;
+      display: flex; align-items: center; gap: 9px;
+      border: 1px solid #f0e8cc;
+    }
+    .ai-bar i { font-size: 15px; color: #d4a843; flex-shrink: 0; }
+    .ai-bar strong { color: #1a1a1a; font-weight: 500; margin-right: 4px; }
+
+    /* DELETE BUTTON */
+    .delete-btn {
+      margin-top: 1rem; background: none; border: 1px solid #fecaca;
+      color: #b91c1c; font-family: 'DM Sans', sans-serif;
+      font-size: 12px; padding: 6px 14px; border-radius: 8px;
+      cursor: pointer; display: flex; align-items: center; gap: 5px;
+      transition: background 0.2s;
+    }
+    .delete-btn:hover { background: #fef2f2; }
+
+    /* ADD BUTTON */
+    .add-btn-wrap {
+      display: flex; justify-content: center;
+      padding: 0.5rem 2rem 2.5rem;
+    }
+    .add-btn {
+      background: #1a1a1a; color: #fff;
+      border: none; border-radius: 24px;
+      padding: 12px 28px; font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .add-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+    .add-btn:active { transform: scale(0.97); }
+
+    /* EMPTY */
+    .empty-state {
+      text-align: center; padding: 3rem 2rem;
+      color: #999; font-size: 14px;
+    }
+    .empty-state i { font-size: 36px; color: #ddd; display: block; margin-bottom: 10px; }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200; align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 16px;
+      padding: 1.75rem; width: 340px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .modal h3 {
+      font-size: 16px; font-weight: 500; margin-bottom: 1.2rem;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .modal label {
+      font-size: 11px; color: #777; display: block;
+      margin-top: 14px; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .modal input, .modal select {
+      width: 100%; font-size: 13px;
+      padding: 9px 12px;
+      border: 1px solid #e0ddd4; border-radius: 8px;
+      background: #faf9f5; color: #1a1a1a;
+      font-family: 'DM Sans', sans-serif;
+      outline: none; transition: border-color 0.2s;
+    }
+    .modal input:focus, .modal select:focus { border-color: #d4a843; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 1.4rem; }
+    .modal-actions button {
+      flex: 1; padding: 10px; font-size: 13px;
+      border-radius: 9px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: opacity 0.2s;
+    }
+    .btn-cancel {
+      background: none; border: 1px solid #e0ddd4; color: #666;
+    }
+    .btn-cancel:hover { background: #f5f4f0; }
+    .btn-save {
+      background: #1a1a1a; border: none; color: #fff;
+    }
+    .btn-save:hover { opacity: 0.85; }
+  
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-content">
+    <div class="brand">EM<span>M</span>U</div>
+    <h1>Order <em>Tracking</em></h1>
+    <p class="hero-sub">Real-time AI-powered order tracking</p>
+  </div>
+</div>
+
+<!-- NAV TABS -->
+<nav class="order-nav" id="nav-tabs"></nav>
+
+<!-- CARDS -->
+<div class="cards-area" id="cards-area"></div>
+
+<script>
+  const STEPS = ['Order Placed', 'Confirmed', 'Packed', 'Shipped', 'Delivered'];
+  const STEP_ICONS = ['ti-clock', 'ti-checkbox', 'ti-package', 'ti-truck', 'ti-circle-check'];
+  const AI_MSGS = [
+    'Order 2 ghante mein process ho ga.',
+    'Kal tak pack ho ke dispatch ho ga.',
+    'Aaj raat tak ship ho ga.',
+    'Aapke ghar ke qareeb hai — 2-4 ghante mein deliver ho ga.',
+    'Deliver ho chuka hai. Shukriya EMMU se khareedne ka!'
+  ];
+
+  let orders = {{ orders_json | safe }};
+  let selectedId = orders.length > 0 ? orders[0].id : null;
+
+  function progressHTML(status) {
+    const pct = status === 0 ? 0 : Math.round((status / 4) * 100);
+    const fillWidth = `calc(${pct}% - 0px)`;
+    const dots = STEPS.map((label, i) => {
+      let dotClass = 'step-dot';
+      if (i < status) dotClass += ' done';
+      else if (i === status) dotClass += ' active';
+      const lblClass = i === status ? 'step-label active-lbl' : 'step-label';
+      const icon = i < status
+        ? '<i class="ti ti-check"></i>'
+        : `<i class="ti ${STEP_ICONS[i]}"></i>`;
+      return `<div class="step-col">
+        <div class="${dotClass}">${icon}</div>
+        <div class="${lblClass}">${label}</div>
+      </div>`;
+    }).join('');
+    return `
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-line-bg"></div>
+          <div class="progress-line-fill" style="width:${fillWidth}"></div>
+          ${dots}
+        </div>
+      </div>`;
+  }
+
+  function renderAll() {
+    renderNav();
+    renderCards();
+  }
+
+  function renderNav() {
+    const nav = document.getElementById('nav-tabs');
+    if (orders.length === 0) { nav.innerHTML = ''; return; }
+    nav.innerHTML = orders.map(o => {
+      const act = selectedId === o.id;
+      return `<button class="nav-btn ${act ? 'active' : ''}" onclick="selectOrder(${o.id})">
+        <span class="dot"></span>Order #${o.id}
+      </button>`;
+    }).join('');
+  }
+
+  function renderCards() {
+    const area = document.getElementById('cards-area');
+    if (orders.length === 0) {
+      area.innerHTML = `<div class="empty-state">
+        <i class="ti ti-package-off"></i>
+        Aapne abhi tak koi order nahi kiya.<br><a href="{{ url_for('all_products') }}" style="color:#d4a843">Shopping shuru karein →</a>
+      </div>`;
+      return;
+    }
+    area.innerHTML = orders.map(o => {
+      const sel = selectedId === o.id;
+      return `<div class="order-card ${sel ? 'selected' : ''}" id="card-${o.id}">
+        <div class="card-header" onclick="selectOrder(${o.id})">
+          <div>
+            <div class="order-num">Order #${o.id} &mdash; ${o.name}</div>
+            <div class="order-id-row">
+              <i class="ti ti-scan" style="font-size:12px"></i>${o.orderId}
+            </div>
+          </div>
+          <span class="status-badge status-${o.status}">${STEPS[o.status]}</span>
+        </div>
+        <div class="card-body">
+          ${progressHTML(o.status)}
+          <div class="meta-row">
+            <span class="meta-item"><i class="ti ti-calendar"></i>${o.date}</span>
+            <span class="meta-item"><i class="ti ti-currency-rupee"></i>PKR ${o.price.toLocaleString()}</span>
+            <span class="meta-item"><i class="ti ti-map-pin"></i>${o.addr}</span>
+          </div>
+          <div class="ai-bar">
+            <i class="ti ti-robot"></i>
+            <span><strong>AI Estimate:</strong> ${AI_MSGS[o.status]}</span>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function selectOrder(id) {
+    selectedId = selectedId === id ? null : id;
+    renderAll();
+  }
+
+  renderAll();
+</script>
+{% endblock %}

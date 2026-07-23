@@ -1,0 +1,506 @@
+{% extends "base.html" %}
+{% block title %}Spin & Win — EMMU{% endblock %}
+
+{% block extra_css %}
+<style>
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-dark: #A07830;
+    --dark: #111111;
+    --dark2: #1A1A1A;
+    --dark3: #252525;
+    --card-bg: #1E1E1E;
+    --text: #F0EDE6;
+    --text-muted: #9A9186;
+    --border: #333;
+    --green: #2ecc71;
+    --red: #e74c3c;
+    --cream: #F5F0E8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--dark); color: var(--text); font-family: 'Montserrat', sans-serif; min-height: 100vh; }
+
+  /* Old header/nav rules removed — they were unintentionally clipping the real navbar's dropdown menu since base.html's navbar also uses a <nav> tag */
+
+  /* PAGE */
+  .page { max-width: 900px; margin: 0 auto; padding: 40px 20px 60px; }
+
+  /* HERO */
+  .page-title { text-align: center; margin-bottom: 40px; }
+  .page-title h1 { font-family: 'Cormorant Garamond', serif; font-size: 42px; font-weight: 300; letter-spacing: 4px; }
+  .page-title h1 em { color: var(--gold); font-style: italic; }
+  .page-title p { font-size: 12px; letter-spacing: 3px; color: var(--text-muted); text-transform: uppercase; margin-top: 8px; }
+
+  /* MAIN LAYOUT */
+  .spin-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  @media (max-width: 640px) { .spin-layout { grid-template-columns: 1fr; gap: 32px; } }
+
+  /* WHEEL SIDE */
+  .wheel-side { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+
+  /* WHEEL WRAPPER */
+  .wheel-wrapper { position: relative; width: 300px; height: 300px; }
+  .wheel-canvas { border-radius: 50%; display: block; box-shadow: 0 0 0 4px var(--gold), 0 0 40px rgba(201,168,76,0.25), 0 8px 48px rgba(0,0,0,0.6); }
+
+  /* CENTER BUTTON */
+  .wheel-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 60px; height: 60px; border-radius: 50%; background: var(--dark); border: 3px solid var(--gold); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 13px; letter-spacing: 2px; color: var(--gold); font-weight: 600; z-index: 10; box-shadow: 0 0 20px rgba(201,168,76,0.3); pointer-events: none; }
+
+  /* POINTER */
+  .wheel-pointer { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 22px solid var(--gold); filter: drop-shadow(0 2px 6px rgba(201,168,76,0.5)); z-index: 10; }
+
+  /* SPIN BUTTON */
+  .spin-btn { background: var(--gold); color: var(--dark); border: none; padding: 14px 40px; border-radius: 30px; font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 2px; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 20px rgba(201,168,76,0.35); }
+  .spin-btn:hover:not(:disabled) { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 6px 28px rgba(201,168,76,0.5); }
+  .spin-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* COUNTDOWN */
+  .countdown { font-size: 11px; letter-spacing: 2px; color: var(--text-muted); text-align: center; }
+  .countdown span { color: var(--gold); font-weight: 600; }
+
+  /* RIGHT SIDE */
+  .info-side { display: flex; flex-direction: column; gap: 20px; }
+
+  .info-title { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 400; line-height: 1.1; }
+  .info-title em { color: var(--gold); font-style: italic; font-weight: 300; }
+  .info-subtitle { font-size: 12px; color: var(--text-muted); letter-spacing: 1px; margin-top: 4px; }
+
+  /* PRIZES GRID */
+  .prizes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .prize-item { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 8px; transition: border-color 0.3s, background 0.3s; }
+  .prize-item:hover { border-color: var(--gold); }
+  .prize-item.highlight { border-color: var(--gold); background: rgba(201,168,76,0.07); }
+  .prize-item.highlight:hover { background: rgba(201,168,76,0.15); }
+
+  /* STATUS BOX */
+  .status-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; text-align: center; font-size: 12px; color: var(--text-muted); letter-spacing: 1px; }
+  .status-box.spun { border-color: var(--green); background: rgba(46,204,113,0.07); color: var(--green); }
+  .status-box.win { border-color: var(--gold); background: rgba(201,168,76,0.1); }
+
+  /* RESULT POPUP */
+  .result-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 500; display: none; align-items: center; justify-content: center; }
+  .result-overlay.show { display: flex; }
+  .result-card { background: var(--card-bg); border: 2px solid var(--gold); border-radius: 28px; padding: 48px 40px; text-align: center; max-width: 380px; width: 90%; animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+  @keyframes popIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .result-emoji { font-size: 56px; margin-bottom: 16px; animation: bounce 0.6s ease 0.3s both; }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-14px); } }
+  .result-title { font-family: 'Cormorant Garamond', serif; font-size: 14px; letter-spacing: 4px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+  .result-prize { font-family: 'Cormorant Garamond', serif; font-size: 34px; color: var(--gold); font-weight: 600; margin-bottom: 6px; letter-spacing: 2px; }
+  .result-desc { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; margin-bottom: 28px; }
+  .result-close { background: var(--gold); color: var(--dark); border: none; padding: 12px 32px; border-radius: 25px; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 2px; cursor: pointer; transition: all 0.3s; }
+  .result-close:hover { background: var(--gold-light); }
+
+  /* CONFETTI */
+  .confetti-piece { position: fixed; width: 8px; height: 8px; top: -10px; pointer-events: none; z-index: 600; animation: fall linear forwards; border-radius: 2px; }
+  @keyframes fall { to { top: 105vh; transform: rotate(720deg) translateX(var(--drift)); opacity: 0; } }
+
+  /* HISTORY */
+  .history-section { margin-top: 40px; }
+  .history-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--text); margin-bottom: 16px; letter-spacing: 2px; }
+  .history-list { display: flex; flex-direction: column; gap: 8px; }
+  .history-item { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+  .history-item .hi-prize { color: var(--gold); font-weight: 600; }
+  .history-item .hi-date { color: var(--text-muted); font-size: 10px; letter-spacing: 1px; }
+  .no-history { color: var(--text-muted); font-size: 12px; letter-spacing: 1px; text-align: center; padding: 24px; }
+
+  /* FOOTER */
+  footer { margin-top: 40px; padding: 30px 24px; border-top: 1px solid var(--border); text-align: center; }
+  .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 24px; letter-spacing: 4px; color: var(--text-muted); margin-bottom: 6px; }
+  .footer-logo span { color: var(--gold); }
+  .footer-tagline { font-size: 10px; letter-spacing: 3px; color: var(--text-muted); text-transform: uppercase; }
+ 
+.navbar {
+  background: #f5f0e8 !important;
+}
+
+.nav-links li a {
+  color: #2c2c2c !important;
+}
+
+.nav-logo {
+  color: #1a1a1a !important;
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page">
+  <div class="page-title">
+    <h1>Daily <em>Spin</em></h1>
+    <p>One free spin every day · Win exclusive rewards</p>
+  </div>
+
+  <div class="spin-layout">
+
+    <!-- LEFT: WHEEL -->
+    <div class="wheel-side">
+      <div class="wheel-wrapper">
+        <canvas id="wheelCanvas" class="wheel-canvas" width="300" height="300"></canvas>
+        <div class="wheel-center">EMMU</div>
+        <div class="wheel-pointer"></div>
+      </div>
+
+      <button class="spin-btn" id="spinBtn" onclick="spinWheel()">✨ SPIN NOW</button>
+      <div class="countdown" id="countdownBox"></div>
+    </div>
+
+    <!-- RIGHT: INFO -->
+    <div class="info-side">
+      <div>
+        <div class="info-title">Daily <em>Spin</em></div>
+        <div class="info-subtitle">You get one free spin every day!</div>
+      </div>
+
+      <div class="prizes-grid">
+        <div class="prize-item highlight">🏷️ 5% Discount</div>
+        <div class="prize-item highlight">🏷️ 10% Discount</div>
+        <div class="prize-item highlight">🏷️ 15% Discount</div>
+        <div class="prize-item highlight">🏷️ 20% Discount</div>
+        <div class="prize-item highlight">💵 PKR 200 OFF</div>
+        <div class="prize-item">🚚 Free Delivery</div>
+        <div class="prize-item">🔄 Extra Spin Tomorrow</div>
+        <div class="prize-item">🍀 Better Luck Next Time</div>
+      </div>
+
+      <div class="status-box" id="statusBox">
+        🎰 Spin the wheel to win a reward!
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="history-section">
+    <div class="history-title">🏆 Your Spin History</div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+
+
+<!-- RESULT POPUP -->
+<div class="result-overlay" id="resultOverlay">
+  <div class="result-card">
+    <div class="result-emoji" id="resEmoji">🎉</div>
+    <div class="result-title">Congratulations!</div>
+    <div class="result-prize" id="resPrize"></div>
+    <div class="result-code-box" id="resCodeBox" style="display:none;margin:14px 0;padding:12px 20px;background:rgba(201,168,76,0.1);border:2px dashed #C9A84C;border-radius:10px;">
+      <div style="font-size:10px;letter-spacing:2px;color:#888;text-transform:uppercase;margin-bottom:4px">Your Code</div>
+      <div id="resCode" style="font-family:monospace;font-size:22px;font-weight:700;letter-spacing:2px;color:#111"></div>
+    </div>
+    <div class="result-desc" id="resDesc"></div>
+    <button class="result-close" onclick="closeResult()">AWESOME! 🎊</button>
+  </div>
+</div>
+
+<script>
+// ===== PRIZES =====
+const prizes = [
+  { label: '5% OFF',        type: 'discount', value: 5,  code: 'EMMU5',   emoji: '🏷️', color: '#C9A84C', dark: false, desc: 'Use code EMMU5 on your next order.' },
+  { label: 'Better Luck Next Time', type: 'none', emoji: '🍀', color: '#111111', dark: true,  desc: 'No prize this time — spin again tomorrow!' },
+  { label: '10% OFF',       type: 'discount', value: 10, code: 'EMMU10',  emoji: '🏷️', color: '#C9A84C', dark: false, desc: 'Use code EMMU10 on your next order.' },
+  { label: 'Free Delivery', type: 'shipping', emoji: '🚚', color: '#111111', dark: true,  desc: 'Free delivery on your next order!' },
+  { label: '15% OFF',       type: 'discount', value: 15, code: 'EMMU15',  emoji: '🏷️', color: '#C9A84C', dark: false, desc: 'Use code EMMU15 on your next order.' },
+  { label: 'PKR 200 OFF',   type: 'discount_flat', value: 200, code: 'EMMU200', emoji: '💵', color: '#111111', dark: true, desc: 'PKR 200 off your next order!' },
+  { label: '20% OFF',       type: 'discount', value: 20, code: 'EMMU20',  emoji: '🏷️', color: '#C9A84C', dark: false, desc: 'Use code EMMU20 on your next order.' },
+  { label: 'Extra Spin Tomorrow', type: 'bonus_spin', emoji: '🔄', color: '#111111', dark: true,  desc: 'You get a bonus spin tomorrow!' },
+];
+
+const NUM = prizes.length;
+const ARC = (2 * Math.PI) / NUM;
+
+// ===== DRAW WHEEL =====
+const canvas = document.getElementById('wheelCanvas');
+const ctx = canvas.getContext('2d');
+const CX = canvas.width / 2;
+const CY = canvas.height / 2;
+const R = CX - 4;
+
+let currentAngle = 0;
+
+function drawWheel(angle) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let i = 0; i < NUM; i++) {
+    const start = angle + i * ARC;
+    const end = start + ARC;
+    const p = prizes[i];
+
+    // Segment
+    ctx.beginPath();
+    ctx.moveTo(CX, CY);
+    ctx.arc(CX, CY, R, start, end);
+    ctx.closePath();
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Text
+    ctx.save();
+    ctx.translate(CX, CY);
+    ctx.rotate(start + ARC / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = p.dark ? '#C9A84C' : '#111111';
+    ctx.font = `bold 10px Montserrat, sans-serif`;
+    ctx.letterSpacing = '1px';
+    ctx.fillText(p.label, R - 12, 4);
+    ctx.restore();
+  }
+
+  // Outer ring
+  ctx.beginPath();
+  ctx.arc(CX, CY, R, 0, 2 * Math.PI);
+  ctx.strokeStyle = '#C9A84C';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+}
+
+drawWheel(currentAngle);
+
+// ===== SPIN LOGIC =====
+let spinning = false;
+
+function getTodayDateStr() {
+  const d = new Date();
+  return `${d.getFullYear()}_${d.getMonth()}_${d.getDate()}`;
+}
+
+function getTomorrowDateStr() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return `${d.getFullYear()}_${d.getMonth()}_${d.getDate()}`;
+}
+
+function getSpinsUsedToday() {
+  return parseInt(localStorage.getItem('emmuSpinsUsed_' + getTodayDateStr()) || '0', 10);
+}
+
+function getAllowedSpinsToday() {
+  const dates = JSON.parse(localStorage.getItem('emmuBonusSpinDates') || '[]');
+  return dates.includes(getTodayDateStr()) ? 2 : 1;
+}
+
+function hasSpunAllToday() {
+  return getSpinsUsedToday() >= getAllowedSpinsToday();
+}
+
+function addBonusSpinDate(dateStr) {
+  const dates = JSON.parse(localStorage.getItem('emmuBonusSpinDates') || '[]');
+  if (!dates.includes(dateStr)) {
+    dates.push(dateStr);
+    localStorage.setItem('emmuBonusSpinDates', JSON.stringify(dates));
+  }
+}
+
+function recordSpin(prize) {
+  const usedKey = 'emmuSpinsUsed_' + getTodayDateStr();
+  localStorage.setItem(usedKey, String(getSpinsUsedToday() + 1));
+  if (prize.type === 'bonus_spin') {
+    addBonusSpinDate(getTomorrowDateStr());
+  }
+  if (prize.type === 'discount' || prize.type === 'discount_flat') {
+    saveWonDiscount(prize);
+  }
+  // Send to backend for admin tracking (silently ignored if not logged in)
+  fetch("{{ url_for('record_spin') }}", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      label: prize.label,
+      type: prize.type,
+      value: prize.value || '',
+      code: prize.code || ''
+    })
+  }).catch(() => {});
+}
+
+// ── Smart Decaying Discount: remember what was won and when ──
+function getWonDiscounts() {
+  return JSON.parse(localStorage.getItem('emmuWonDiscounts') || '[]');
+}
+
+function saveWonDiscount(prize) {
+  const list = getWonDiscounts();
+  list.unshift({
+    code: prize.code,
+    type: prize.type,
+    value: prize.value,
+    label: prize.label,
+    wonAt: Date.now()
+  });
+  localStorage.setItem('emmuWonDiscounts', JSON.stringify(list.slice(0, 10)));
+}
+
+function getHistory() {
+  return JSON.parse(localStorage.getItem('emmuSpinHistory') || '[]');
+}
+
+function saveHistory(prize) {
+  const h = getHistory();
+  const now = new Date();
+  h.unshift({
+    prize: prize.label,
+    emoji: prize.emoji,
+    date: now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
+    time: now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  });
+  localStorage.setItem('emmuSpinHistory', JSON.stringify(h.slice(0, 20)));
+}
+
+function spinWheel() {
+  if (spinning || hasSpunAllToday()) return;
+  spinning = true;
+  document.getElementById('spinBtn').disabled = true;
+
+  // Pick random prize
+  const winIdx = Math.floor(Math.random() * NUM);
+  const winPrize = prizes[winIdx];
+
+  // Calculate target angle
+  // Pointer is at bottom (pointing up = 270° = -Math.PI/2 from right)
+  // We want winIdx segment center to land under pointer
+  const pointerAngle = -Math.PI / 2; // top of canvas, but pointer is at bottom
+  // Segment center of winIdx relative to angle=0
+  const segCenter = winIdx * ARC + ARC / 2;
+  // We need: currentAngle + extra + segCenter ≡ pointer position (bottom = Math.PI/2)
+  const targetSegAngle = Math.PI / 2 - segCenter;
+  const spins = 5 + Math.random() * 3; // 5-8 full rotations
+  const totalRotation = spins * 2 * Math.PI + ((targetSegAngle - currentAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+
+  const duration = 4000 + Math.random() * 1000;
+  const startAngle = currentAngle;
+  const startTime = performance.now();
+
+  function easeOut(t) {
+    return 1 - Math.pow(1 - t, 4);
+  }
+
+  function animate(now) {
+    const elapsed = now - startTime;
+    const t = Math.min(elapsed / duration, 1);
+    currentAngle = startAngle + totalRotation * easeOut(t);
+    drawWheel(currentAngle);
+
+    if (t < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      spinning = false;
+      currentAngle = currentAngle % (2 * Math.PI);
+      // Save & show result
+      recordSpin(winPrize);
+      saveHistory(winPrize);
+      setTimeout(() => showResult(winPrize), 300);
+      updateUI();
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+function showResult(prize) {
+  document.getElementById('resEmoji').textContent = prize.emoji;
+  document.getElementById('resPrize').textContent = prize.label;
+
+  const codeBox = document.getElementById('resCodeBox');
+  if (prize.type === 'discount' || prize.type === 'discount_flat') {
+    document.getElementById('resCode').textContent = prize.code;
+    codeBox.style.display = 'block';
+    document.getElementById('resDesc').textContent = 'Enter this code at checkout. Full value for 6 hours, then it gradually decreases — use it soon!';
+  } else {
+    codeBox.style.display = 'none';
+    document.getElementById('resDesc').textContent = prize.desc;
+  }
+
+  document.getElementById('resultOverlay').classList.add('show');
+  launchConfetti();
+}
+
+function closeResult() {
+  document.getElementById('resultOverlay').classList.remove('show');
+  renderHistory();
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const colors = ['#C9A84C', '#E8C97A', '#F0EDE6', '#111111', '#ffffff'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.setProperty('--drift', (Math.random() * 100 - 50) + 'px');
+      el.style.animationDuration = (2 + Math.random() * 2) + 's';
+      el.style.animationDelay = Math.random() * 0.5 + 's';
+      el.style.width = el.style.height = (6 + Math.random() * 8) + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 30);
+  }
+}
+
+// ===== UI STATE =====
+function updateUI() {
+  const btn = document.getElementById('spinBtn');
+  const status = document.getElementById('statusBox');
+  const countdown = document.getElementById('countdownBox');
+  const allowed = getAllowedSpinsToday();
+  const remaining = allowed - getSpinsUsedToday();
+
+  if (remaining <= 0) {
+    btn.disabled = true;
+    btn.textContent = '✅ Come Back Tomorrow';
+    status.className = 'status-box spun';
+    status.innerHTML = `✅ You've used all your spins today!<br><span style="font-size:11px;color:var(--text-muted)">Come back tomorrow for another spin.</span>`;
+    startCountdown(countdown);
+  } else {
+    btn.disabled = false;
+    btn.textContent = '✨ SPIN NOW';
+    status.className = 'status-box';
+    status.innerHTML = allowed > 1
+      ? `🎰 Bonus unlocked! You have ${remaining} spin${remaining > 1 ? 's' : ''} left today.`
+      : '🎰 Spin the wheel to win a reward!';
+    countdown.textContent = '';
+  }
+}
+
+function startCountdown(el) {
+  function tick() {
+    const now = new Date();
+    const tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(0, 0, 0, 0);
+    const diff = tomorrow - now;
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    el.innerHTML = `Next spin in: <span>${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}</span>`;
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+function renderHistory() {
+  const h = getHistory();
+  const container = document.getElementById('historyList');
+  if (h.length === 0) {
+    container.innerHTML = `<div class="no-history">No spins yet. Spin now to start your history!</div>`;
+    return;
+  }
+  container.innerHTML = h.map(item => `
+    <div class="history-item">
+      <div>${item.emoji} <span class="hi-prize">${item.prize}</span></div>
+      <div class="hi-date">${item.date} · ${item.time}</div>
+    </div>
+  `).join('');
+}
+
+// ===== INIT =====
+updateUI();
+renderHistory();
+</script>
+{% endblock %}

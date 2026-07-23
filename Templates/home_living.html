@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Home & Living — EMMU{% endblock %}
+
+{% block extra_css %}
+<style>
+
+:root{--cream:#F5F0E8;--cream-dark:#EDE7DA;--gold:#C9A84C;--gold-dark:#9E7A2A;--charcoal:#1C1A14;--muted:#7A7060;--white:#FDFCF8;--border:#DDD5C4;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--cream);font-family:'Jost',sans-serif;color:var(--charcoal);}
+.hero-banner{background:var(--charcoal);color:var(--cream);text-align:center;padding:56px 24px 52px;position:relative;overflow:hidden;}
+.hero-banner::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 60px,rgba(201,168,76,0.04) 60px,rgba(201,168,76,0.04) 62px);}
+.hero-label{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:var(--charcoal);font-size:11px;font-weight:600;letter-spacing:2px;padding:7px 18px;border-radius:20px;text-transform:uppercase;margin-bottom:22px;}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,6vw,64px);font-weight:500;line-height:1.1;margin-bottom:16px;}
+.hero-title em{color:var(--gold);font-style:italic;}
+.hero-sub{font-size:15px;font-weight:300;color:#BFB9A8;max-width:480px;margin:0 auto;line-height:1.7;}
+.hero-stats{display:flex;justify-content:center;gap:48px;margin-top:40px;}
+.hero-stat strong{display:block;font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:500;color:var(--gold);}
+.hero-stat span{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#9A9080;}
+.filter-bar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:28px 24px 0;}
+.filter-btn{font-family:'Jost',sans-serif;font-size:12px;font-weight:500;letter-spacing:1px;text-transform:uppercase;padding:8px 20px;border-radius:20px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all 0.2s;}
+.filter-btn:hover,.filter-btn.active{background:var(--charcoal);color:var(--cream);border-color:var(--charcoal);}
+.grid-section{padding:36px 28px 60px;max-width:1200px;margin:0 auto;}
+.section-label{text-align:center;margin-bottom:36px;}
+.section-label h2{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:500;}
+.section-label h2 span{color:var(--gold);font-style:italic;}
+.section-label p{font-size:13px;color:var(--muted);margin-top:8px;letter-spacing:0.5px;}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px;}
+.product-card{background:var(--white);border:1px solid var(--border);border-radius:4px;overflow:hidden;cursor:pointer;transition:transform 0.3s ease,box-shadow 0.3s ease;position:relative;}
+.product-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(28,26,20,0.1);}
+.card-img{width:100%;height:240px;overflow:hidden;position:relative;background:var(--cream-dark);}
+.card-img img{width:100%;height:100%;object-fit:cover;transition:transform 0.5s ease;display:block;}
+.product-card:hover .card-img img{transform:scale(1.05);}
+.card-badge{position:absolute;top:12px;left:12px;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;background:var(--charcoal);color:var(--gold);padding:4px 12px;border-radius:2px;}
+.card-body{padding:18px 18px 20px;}
+.card-cat{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-dark);font-weight:600;margin-bottom:8px;}
+.card-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;line-height:1.3;margin-bottom:8px;color:var(--charcoal);}
+.card-tagline{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:16px;}
+.card-price{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.price-usd{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--charcoal);}
+.price-sep{color:var(--border);font-size:16px;}
+.price-pkr{font-size:13px;font-weight:500;color:var(--muted);}
+.card-btn{width:100%;padding:11px;background:transparent;color:var(--charcoal);border:1px solid var(--charcoal);font-family:'Jost',sans-serif;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all 0.25s;}
+.card-btn:hover{background:var(--charcoal);color:var(--cream);}
+.gold-strip{height:2px;background:var(--gold);}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(28,26,20,0.75);z-index:1000;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--white);max-width:780px;width:100%;border-radius:4px;overflow:hidden;max-height:92vh;display:flex;flex-direction:column;}
+.modal-top{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--border);}
+.modal-top .brand{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:20px;letter-spacing:1px;}
+.modal-top .brand span{color:var(--gold);}
+.modal-close{background:none;border:none;font-size:28px;cursor:pointer;color:var(--muted);line-height:1;padding:0 4px;}
+.modal-body{display:flex;overflow-y:auto;flex:1;}
+.modal-img{width:320px;min-width:280px;flex-shrink:0;background:var(--cream-dark);}
+.modal-img img{width:100%;height:100%;object-fit:cover;display:block;}
+.modal-info{flex:1;padding:28px;overflow-y:auto;}
+.modal-cat{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-dark);font-weight:600;margin-bottom:10px;}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600;line-height:1.2;margin-bottom:16px;}
+.modal-desc{font-size:14px;color:var(--muted);line-height:1.8;margin-bottom:20px;}
+.modal-features{margin-bottom:22px;}
+.modal-features h4{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--charcoal);font-weight:600;margin-bottom:10px;}
+.feature-item{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--muted);margin-bottom:8px;line-height:1.5;}
+.feature-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:6px;}
+.modal-price-box{background:var(--cream);padding:16px;border:1px solid var(--border);border-radius:2px;margin-bottom:18px;}
+.modal-price-main{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:600;}
+.modal-price-pkr{font-size:14px;color:var(--muted);margin-top:2px;}
+.modal-cta{display:flex;gap:10px;}
+.btn-primary{flex:1;padding:13px;background:var(--charcoal);color:var(--cream);border:none;font-family:'Jost',sans-serif;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:opacity 0.2s;}
+.btn-primary:hover{opacity:0.85;}
+.btn-secondary{padding:13px 18px;background:transparent;color:var(--charcoal);border:1px solid var(--charcoal);font-family:'Jost',sans-serif;font-size:16px;cursor:pointer;}
+.divider{width:40px;height:2px;background:var(--gold);margin:12px 0 16px;}
+.site-footer{background:var(--charcoal);color:#9A9080;text-align:center;padding:28px 24px;font-size:12px;letter-spacing:1px;}
+.site-footer span{color:var(--gold);}
+@media(max-width:640px){
+  .modal-body{flex-direction:column;}
+  .modal-img{width:100%;height:260px;min-width:unset;}
+  .modal-info{padding:20px;}
+  .hero-stats{gap:24px;}
+  .products-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:420px){
+  .products-grid{grid-template-columns:1fr;}
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-banner">
+  <div class="hero-label">✦ New Collection 2026</div>
+  <h1 class="hero-title">Home &amp; <em>Living</em><br>Essentials</h1>
+  <p class="hero-sub">Curated pieces that transform everyday spaces into refined, beautiful sanctuaries.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><strong>30+</strong><span>Products</span></div>
+    <div class="hero-stat"><strong>4.9★</strong><span>Rating</span></div>
+    <div class="hero-stat"><strong>Free</strong><span>Delivery</span></div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="filterProducts('All',this)">All</button>
+  <button class="filter-btn" onclick="filterProducts('Kitchen',this)">Kitchen</button>
+  <button class="filter-btn" onclick="filterProducts('Dining',this)">Dining</button>
+  <button class="filter-btn" onclick="filterProducts('Bedroom',this)">Bedroom</button>
+  <button class="filter-btn" onclick="filterProducts('Bath',this)">Bath</button>
+  <button class="filter-btn" onclick="filterProducts('Living Room',this)">Living Room</button>
+  <button class="filter-btn" onclick="filterProducts('Organization',this)">Organization</button>
+  <button class="filter-btn" onclick="filterProducts('Storage',this)">Storage</button>
+</div>
+
+<div class="grid-section">
+  <div class="section-label">
+    <h2>Discover <span>Premium</span> Style</h2>
+    <p>Handpicked for those who appreciate quality, elegance &amp; timeless design.</p>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalBox">
+    <div class="modal-top">
+      <div class="brand">EM<span>MU</span></div>
+      <button class="modal-close" onclick="closeModalDirect()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-img" id="modalImg"></div>
+      <div class="modal-info" id="modalInfo"></div>
+    </div>
+  </div>
+</div>
+
+<div class="site-footer">© 2026 <span>EMMU</span> · Home &amp; Living Collection · Premium Quality, Delivered to Your Door</div>
+
+<script>
+const products = {{ products_json | safe }};
+
+function renderCards(data){
+  const grid=document.getElementById('productsGrid');
+  grid.innerHTML='';
+  data.forEach(p=>{
+    const card=document.createElement('div');
+    card.className='product-card';
+    card.setAttribute('data-category',p.category);
+    card.innerHTML=`
+      <div class="gold-strip"></div>
+      <div class="card-img">
+        <span class="card-badge">${p.badge}</span>
+        <img src="${p.img}" alt="${p.name}" loading="lazy">
+      </div>
+      <div class="card-body">
+        <div class="card-cat">${p.category}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-tagline">${p.tagline}</div>
+        <div class="card-price">
+          <span class="price-usd">$${p.usd}</span>
+          <span class="price-sep">|</span>
+          <span class="price-pkr">PKR ${p.pkr}</span>
+        </div>
+        <button class="card-btn" onclick="openModal(${p.id})">View Details →</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function filterProducts(cat,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered=cat==='All'?products:products.filter(p=>p.category===cat);
+  renderCards(filtered);
+}
+
+function openModal(id){
+  const p=products.find(x=>x.id===id);
+  if(!p)return;
+  document.getElementById('modalImg').innerHTML=`<img src="${p.img}" alt="${p.name}">`;
+  const feats=p.features.map(f=>`<div class="feature-item"><div class="feature-dot"></div>${f}</div>`).join('');
+  document.getElementById('modalInfo').innerHTML=`
+    <div class="modal-cat">${p.category}</div>
+    <div class="modal-title">${p.name}</div>
+    <div class="divider"></div>
+    <div class="modal-desc">${p.desc}</div>
+    <div class="modal-features"><h4>What Makes It Special</h4>${feats}</div>
+    <div class="modal-price-box">
+      <div class="modal-price-main">$${p.usd}</div>
+      <div class="modal-price-pkr">PKR ${p.pkr} · Free Delivery Across Pakistan</div>
+    </div>
+    <div class="modal-cta">
+      <button class="btn-primary" onclick="addCartSize(${p.id}, 'Standard')">Add to Cart</button>
+      <button class="btn-secondary">♡</button>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(e){if(e.target===document.getElementById('modalOverlay'))closeModalDirect();}
+function closeModalDirect(){document.getElementById('modalOverlay').classList.remove('open');document.body.style.overflow='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModalDirect();});
+renderCards(products);
+
+// Ye function "Headquarters" ko khabar dega
+
+// Isay script ke bilkul end mein rakho, kisi aur function ke andar mat daalna
+function addCartSize(id, size) {
+    // Home & Living page par list ka naam 'products' hai
+    const p = products.find(x => x.id === id); 
+    
+    if (p) {
+        const productName = p.name + " (" + size + ")";
+        const productPrice = "$" + p.usd; // addToCart string expect karta hai (jaise "$42"), number nahi
+        const productImage = p.img;
+
+        if (typeof addToCart === "function") {
+            addToCart(productName, productPrice, productImage);
+            closeModalDirect();
+        } else {
+            alert("Error: Main Cart not found!");
+        }
+    } else {
+        console.error("Product nahi mila! ID check karein.");
+    }
+}
+</script>
+{% endblock %}

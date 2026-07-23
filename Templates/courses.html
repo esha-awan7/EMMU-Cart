@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Courses — EMMU{% endblock %}
+
+{% block extra_css %}
+<style>
+
+
+:root{
+--c-bg:#111010;
+--c-card:#1c1b1b;
+--gold:#c9a84c;
+--c-text:#f0ece3;
+--c-muted:#9a9488;
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Montserrat',sans-serif;
+}
+
+body{
+background:var(--c-bg);
+color:var(--c-text);
+}
+
+/* Navbar, dropdown, and footer styling comes globally from base.html — removed duplicate/conflicting rules here */
+
+.hero{
+text-align:center;
+padding:60px 20px;
+}
+
+.hero h1{
+font-size:55px;
+font-family:'Cormorant Garamond',serif;
+color: #ffffff;
+}
+
+.hero span{
+color:var(--gold);
+}
+
+.hero p{
+margin-top:10px;
+color:var(--c-muted);
+}
+
+/* Cards */
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:25px;
+padding:30px;
+}
+
+.card{
+background:var(--c-card);
+border-radius:20px;
+overflow:hidden;
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-5px);
+}
+
+.card img{
+width:100%;
+height:220px;
+object-fit:cover;
+}
+
+.content{
+padding:22px;
+}
+
+.content h2{
+margin-bottom:12px;
+font-family:'Cormorant Garamond',serif;
+font-size:30px;
+color: #ffffff;
+}
+
+.content p{
+color:var(--c-muted);
+line-height:1.7;
+font-size:14px;
+margin-bottom:15px;
+}
+
+.price{
+color:var(--gold);
+font-size:24px;
+margin-bottom:18px;
+}
+
+.btn{
+display:block;
+text-align:center;
+padding:13px;
+border-radius:50px;
+background:var(--gold);
+color:#111010;
+text-decoration:none;
+font-weight:700;
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+
+<h1>Digital <span>Courses</span></h1>
+
+<p>
+Premium Digital Learning Platform
+</p>
+
+</div>
+
+<div class="grid">
+
+{% for c in courses %}
+<div class="card">
+<img src="{{ c.image }}">
+<div class="content">
+<h2>{{ c.title }}</h2>
+<p>{{ c.description }}</p>
+<div class="price">${{ c.price_usd }} | PKR {{ c.price_pkr }}</div>
+<a href="{{ url_for('details', course_id=c.id) }}" class="btn">VIEW DETAILS</a>
+</div>
+</div>
+{% endfor %}
+
+</div>
+{% endblock %}

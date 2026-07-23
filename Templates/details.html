@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Course Details — EMMU{% endblock %}
+
+{% block extra_css %}
+<style>
+
+:root{--c-bg:#111010;--c-card:#1c1b1b;--gold:#c9a84c;--c-text:#f0ece3;--c-muted:#9a9488;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Montserrat',sans-serif;}
+body{background:var(--c-bg);color:var(--c-text);}
+
+/* Navbar/dropdown/footer styling comes globally from base.html — removed duplicate/conflicting rules here */
+
+/* HERO */
+.page-hero{text-align:center;padding:3.5rem 2rem 2.5rem;background:linear-gradient(135deg,#1a1a1a,#111010);}
+.page-hero h1{font-family:'Cormorant Garamond',serif;font-size:2.8rem;color:var(--gold);margin-bottom:.5rem;}
+.page-hero p{color:var(--c-muted);font-size:.95rem;}
+
+/* GRID */
+.container{max-width:1200px;margin:0 auto;padding:2.5rem 1.5rem 4rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem;}
+@media(max-width:900px){.container{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:580px){.container{grid-template-columns:1fr;}}
+
+/* CARD */
+.card{background:var(--c-card);border-radius:20px;overflow:hidden;transition:transform .25s,box-shadow .25s;}
+.card:hover{transform:translateY(-6px);box-shadow:0 16px 48px rgba(0,0,0,.4);}
+.card-img{width:100%;height:200px;object-fit:cover;}
+.card-body{padding:1.5rem;}
+.card-body h2{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--c-text);margin-bottom:.6rem;}
+.card-body p{color:var(--c-muted);line-height:1.7;font-size:.85rem;margin-bottom:1rem;}
+.price{font-size:1.2rem;color:var(--gold);font-weight:700;margin-bottom:1.2rem;}
+.btn{display:inline-block;padding:.75rem 1.8rem;background:var(--gold);color:#111010;text-decoration:none;border-radius:50px;font-weight:700;font-size:.85rem;transition:opacity .2s;}
+.btn:hover{opacity:.85;}
+
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- NAVBAR -->
+
+
+<!-- HERO -->
+<section class="page-hero">
+  <h1>Course <span style="color:#f0ece3">Details</span></h1>
+  <p>Explore our premium digital courses and start earning today ✨</p>
+</section>
+
+<!-- COURSE DETAIL -->
+<div class="container" style="grid-template-columns:1fr;max-width:700px;">
+
+  <div class="card">
+    <img class="card-img" src="{{ course.image }}" alt="{{ course.title }}"/>
+    <div class="card-body">
+      <h2>{{ course.title }}</h2>
+      <p>{{ course.description }}</p>
+      {% if course.duration %}<p style="color:var(--gold);font-size:.8rem;margin-top:-0.5rem;margin-bottom:1rem;">⏱ Duration: {{ course.duration }}</p>{% endif %}
+      <div class="price">${{ course.price_usd }} | PKR {{ course.price_pkr }}</div>
+      <a href="{{ url_for('enroll') }}?course={{ course.title|urlencode }}" class="btn">ENROLL NOW</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+{% endblock %}

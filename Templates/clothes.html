@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}Clothing — EMMU{% endblock %}
+
+{% block extra_css %}
+<style>
+:root{--cream:#f5f0e8;--dark:#1a1a1a;--gold:#c9a84c;--gold-light:#e8c97a;--muted:#6b6b6b;--card-bg:#fff;--border:#e8e0d0;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Montserrat',sans-serif;background:var(--cream);color:var(--dark);}
+
+.hero{background:linear-gradient(135deg,#1a1a1a 0%,#2d2520 50%,#1a1a1a 100%);color:#fff;text-align:center;padding:80px 40px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23c9a84c' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:60px;font-weight:300;letter-spacing:6px;margin-bottom:12px;}
+.hero h1 span{color:var(--gold);font-style:italic;}
+.hero p{font-size:13px;letter-spacing:3px;color:rgba(255,255,255,.6);text-transform:uppercase;margin-bottom:32px;}
+.hero-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+.btn-primary{background:var(--gold);color:#fff;border:none;padding:14px 32px;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border-radius:2px;transition:all .3s;}
+.btn-primary:hover{background:var(--gold-light);transform:translateY(-2px);}
+.btn-outline{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);padding:14px 32px;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border-radius:2px;transition:all .3s;}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+
+.section-tabs{background:#fff;border-bottom:2px solid var(--border);display:flex;justify-content:center;gap:0;padding:0 40px;overflow-x:auto;}
+.tab-btn{background:none;border:none;cursor:pointer;padding:18px 28px;font-size:13px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:8px;}
+.tab-btn:hover,.tab-btn.active{color:var(--dark);border-bottom-color:var(--gold);}
+
+.shop-section{padding:50px 40px;}
+.section-block{display:none;}
+.section-block.active{display:block;}
+
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:400;}
+.section-title span{color:var(--gold);font-style:italic;}
+
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px;}
+.product-card{background:var(--card-bg);border-radius:8px;overflow:hidden;border:1px solid var(--border);transition:all .3s;cursor:pointer;}
+.product-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,.12);}
+.card-img-wrap{position:relative;overflow:hidden;padding-top:130%;}
+.card-img-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+
+.badge{position:absolute;top:12px;left:12px;background:var(--dark);color:#fff;font-size:9px;font-weight:700;letter-spacing:1.5px;padding:4px 10px;border-radius:2px;text-transform:uppercase;}
+.badge.new{background:var(--gold);}
+
+.card-overlay{position:absolute;inset:0;background:rgba(0,0,0,0);display:flex;align-items:center;justify-content:center;transition:all .3s;}
+.product-card:hover .card-overlay{background:rgba(0,0,0,.35);}
+.overlay-btn{background:#fff;color:var(--dark);border:none;padding:10px 18px;font-size:10px;font-weight:700;text-transform:uppercase;cursor:pointer;border-radius:2px;opacity:0;transform:translateY(10px);transition:all .3s;}
+.product-card:hover .overlay-btn{opacity:1;transform:translateY(0);}
+
+.card-body{padding:16px;}
+.card-cat{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;}
+.card-name{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;margin-bottom:10px;}
+.card-price-row{display:flex;align-items:center;justify-content:space-between;}
+.card-price{font-size:14px;font-weight:600;}
+.add-cart-btn{background:var(--dark);color:#fff;border:none;padding:8px 14px;font-size:10px;font-weight:700;text-transform:uppercase;cursor:pointer;border-radius:20px;}
+
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;}
+.lightbox.open{display:flex;}
+.lightbox-inner{background:#fff;border-radius:20px;max-width:380px;width:100%;overflow:hidden;position:relative;}
+.lb-img{width:100%;aspect-ratio:1/1;overflow:hidden;}
+.lb-img img{width:100%;height:100%;object-fit:cover;}
+.lb-details{padding:22px;}
+.lb-close{position:absolute;top:14px;right:14px;background:rgba(26,26,26,.7);color:#fff;border:none;width:30px;height:30px;border-radius:50%;font-size:14px;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;transition:background .2s;}
+.lb-close:hover{background:var(--dark);}
+.lb-cat{font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:8px;font-weight:600;}
+.lb-name{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--dark);margin-bottom:10px;line-height:1.3;}
+.lb-price{font-size:18px;font-weight:600;color:var(--dark);}
+.size-btn{background:transparent;color:var(--muted);cursor:pointer;font-family:'Montserrat',sans-serif;font-size:12px;border-radius:20px;transition:all .2s;}
+.size-btn.active,.size-btn:hover{background:var(--dark);color:#fff;border-color:var(--dark);}
+.lb-cart-btn{width:100%;background:var(--dark);color:#fff;border:none;padding:13px;border-radius:25px;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;margin-top:6px;transition:background .2s;}
+.lb-cart-btn:hover{background:var(--gold);}
+
+.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;padding:12px 28px;border-radius:4px;z-index:99999;opacity:0;transition:opacity .3s;}
+.toast.show{opacity:1;}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>EM<span>MU</span></h1>
+  <p>Luxury Fashion — Crafted for You</p>
+</section>
+
+<div class="section-tabs" id="shopTabs">
+  <button class="tab-btn active" onclick="switchTab('all',this)" data-tab="all">All</button>
+  <button class="tab-btn" onclick="switchTab('women',this)" data-tab="women">Women</button>
+  <button class="tab-btn" onclick="switchTab('men',this)" data-tab="men">Men</button>
+  <button class="tab-btn" onclick="switchTab('kids',this)" data-tab="kids">Kids</button>
+  <button class="tab-btn" onclick="switchTab('bridal',this)" data-tab="bridal">Bridal</button>
+</div>
+
+<section class="shop-section">
+  <div class="section-block active" id="sec-all"><div class="product-grid" id="grid-all"></div></div>
+  <div class="section-block" id="sec-women"><div class="product-grid" id="grid-women"></div></div>
+  <div class="section-block" id="sec-men"><div class="product-grid" id="grid-men"></div></div>
+  <div class="section-block" id="sec-kids"><div class="product-grid" id="grid-kids"></div></div>
+  <div class="section-block" id="sec-bridal"><div class="product-grid" id="grid-bridal"></div></div>
+</section>
+
+<!-- LIGHTBOX MODAL -->
+<div class="lightbox" id="lightbox" onclick="closeLB(event)">
+  <div class="lightbox-inner">
+    <button class="lb-close" onclick="closeLBBtn()">✕</button>
+    <div class="lb-img"><img id="lbImg" src=""></div>
+    <div class="lb-details">
+      <div class="lb-cat" id="lbCat"></div>
+      <div class="lb-name" id="lbName"></div>
+      <div class="lb-price" id="lbPrice"></div>
+      <div style="margin: 16px 0;">
+        <label style="font-size:10px; font-weight:600; letter-spacing:1px; color:var(--muted);">SELECT SIZE</label>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="size-btn active" onclick="selSize(this)" style="padding:6px 16px; border:1px solid var(--border);">S</button>
+          <button class="size-btn" onclick="selSize(this)" style="padding:6px 16px; border:1px solid var(--border);">M</button>
+          <button class="size-btn" onclick="selSize(this)" style="padding:6px 16px; border:1px solid var(--border);">L</button>
+        </div>
+      </div>
+      <button class="lb-cart-btn" onclick="addFromLB()">+ Add to Cart</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+const allProducts = {{ products_json | safe }};
+
+function getPKR(p) { return p.toLocaleString(); }
+function getUSD(p) { return (p/278).toFixed(0); }
+function badgeClass(b) { return b==='NEW'?'new':b==='POPULAR'?'popular':''; }
+
+// Yeh function cards banata hai
+function renderGrid(gridId, list) {
+  const g = document.getElementById(gridId);
+  if(!g) return;
+  g.innerHTML = '';
+  list.forEach((p) => {
+    const idx = allProducts.indexOf(p);
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.innerHTML = `
+      <div class="card-img-wrap" onclick="openLB(${idx})">
+        ${p.badge ? `<span class="badge ${badgeClass(p.badge)}">${p.badge}</span>` : ''}
+        <img src="${p.img}" alt="${p.name}" loading="lazy">
+        <div class="card-overlay">
+          <button class="overlay-btn">Quick View</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-cat">${p.category}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-price-row">
+          <div>
+            <div class="card-price">PKR ${getPKR(p.price)}</div>
+          </div>
+          <button class="add-cart-btn" id="cb${idx}" onclick="event.stopPropagation(); addCart(${idx})">+ Cart</button>
+        </div>
+      </div>`;
+    g.appendChild(card);
+  });
+}
+
+function categoryToTab(category) {
+  const map = { 'Clothing': 'women', 'Western': 'women', 'Bridal': 'bridal', 'Kids': 'kids', 'Men': 'men' };
+  return map[category] || 'women';
+}
+
+function initGrids() {
+  renderGrid('grid-all', allProducts);
+  const countAll = document.getElementById('count-all');
+  if(countAll) countAll.textContent = allProducts.length + ' items';
+
+  renderGrid('grid-women', allProducts.filter(p => categoryToTab(p.category) === 'women'));
+  renderGrid('grid-men', allProducts.filter(p => categoryToTab(p.category) === 'men'));
+  renderGrid('grid-kids', allProducts.filter(p => categoryToTab(p.category) === 'kids'));
+  renderGrid('grid-bridal', allProducts.filter(p => categoryToTab(p.category) === 'bridal'));
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.section-block').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-'+tab).classList.add('active');
+  if(btn) btn.classList.add('active');
+  document.getElementById('shopTabs').scrollIntoView({behavior:'smooth'});
+}
+
+// Modal Open karne ke liye
+function openLB(idx) {
+  const p = allProducts[idx];
+  currentProduct = idx;
+  document.getElementById('lbImg').src = p.img;
+  document.getElementById('lbCat').textContent = p.category;
+  document.getElementById('lbName').textContent = p.name;
+  document.getElementById('lbPrice').textContent = 'PKR ' + getPKR(p.price);
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  // Default size S select karlo
+  document.querySelectorAll('.size-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+}
+
+function closeLB(e) { if(e.target===document.getElementById('lightbox')) closeLBBtn(); }
+function closeLBBtn() { document.getElementById('lightbox').classList.remove('open'); document.body.style.overflow=''; }
+function selSize(btn) { document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+
+// Modal (Lightbox) se add karne ke liye
+function addFromLB() {
+  if(currentProduct === null) return;
+  const p = allProducts[currentProduct];
+  const sizeBtn = document.querySelector('.size-btn.active');
+  const size = sizeBtn ? sizeBtn.textContent : 'M';
+  
+  const productName = p.name + " (" + size + ")";
+  
+  if (typeof addToCart === "function") {
+    // Price ko String bana kar bhej rahe hain ($ ke sath) taake base.html crash na ho
+    addToCart(productName, "$" + p.price, p.img);
+    closeLBBtn();
+  }
+}
+
+// Chote "+ Cart" button ke liye
+function addCart(idx) {
+  const p = allProducts[idx];
+  if (typeof addToCart === "function") {
+    // Yahan bhi "$" + p.price likhna zaroori hai
+    addToCart(p.name, "$" + p.price, p.img);
+  }
+  
+  // Button UI feedback
+  const btn = document.getElementById('cb' + idx);
+  if(btn) { 
+    btn.textContent = '✓ Added'; 
+    btn.classList.add('added'); 
+    setTimeout(() => {
+      btn.textContent = '+ Cart';
+      btn.classList.remove('added');
+    }, 2000); 
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if(t) {
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2500);
+  }
+}
+
+// Jab page load ho to grids chala do
+window.onload = initGrids;
+
+</script>
+{% endblock %}

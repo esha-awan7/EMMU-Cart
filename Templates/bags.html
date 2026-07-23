@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+{% block title %}Bags — EMMU{% endblock %}
+
+{% block extra_css %}
+
+<style>
+    
+  .navbar {
+  background: var(--cream) !important;
+  display: flex !important;
+  }
+  :root {
+    --gold: #C9A84C;
+    --dark: #111111;
+    --dark2: #1A1A1A;
+    --dark3: #252525;
+    --card-bg: #1E1E1E;
+    --text: #F0EDE6;
+    --text-muted: #9A9186;
+    --border: #333;
+  }
+  body {
+  background: var(--dark);
+  }
+  
+  .navbar {
+  z-index: 9999 !important;
+  }
+
+  .dropdown-menu {
+  z-index: 9999 !important;
+  }
+
+  /* HERO */
+  .hero { padding: 50px 24px 30px; text-align: center; }
+  .hero h1 { font-family: 'Cormorant Garamond', serif; font-size: 42px; font-weight: 300; letter-spacing: 6px; color: var(--text); margin-bottom: 10px; }
+  .hero h1 span { color: var(--gold); }
+  .hero p { font-size: 12px; letter-spacing: 3px; color: var(--text-muted); text-transform: uppercase; }
+
+  .hero {
+  position: relative;
+  z-index: 1;
+  }
+
+  /* SEARCH */
+  .search-bar { padding: 16px 24px 0; display: flex; justify-content: center; }
+  .search-wrap { position: relative; width: 100%; max-width: 480px; }
+  .search-input { width: 100%; padding: 12px 48px 12px 18px; border-radius: 30px; border: 1px solid var(--border); background: var(--dark2); color: var(--text); font-family: 'Montserrat', sans-serif; font-size: 13px; outline: none; transition: border 0.3s; }
+  .search-input::placeholder { color: var(--text-muted); }
+  .search-input:focus { border-color: var(--gold); }
+  .no-results { text-align: center; padding: 40px; color: var(--text-muted); font-size: 14px; letter-spacing: 2px; display: none; }
+
+  /* FILTER */
+  .filter-bar { padding: 20px 24px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .filter-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 8px 18px; border-radius: 30px; font-family: 'Montserrat', sans-serif; font-size: 11px; letter-spacing: 2px; font-weight: 500; cursor: pointer; transition: all 0.3s; text-transform: uppercase; }
+  .filter-btn:hover, .filter-btn.active { background: var(--gold); border-color: var(--gold); color: var(--dark); }
+
+  /* SECTION */
+  .section { padding: 30px 20px 10px; display: none; }
+  .section.active { display: block; }
+  .section-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; padding: 0 4px; }
+  .section-label { font-size: 10px; letter-spacing: 4px; color: var(--gold); text-transform: uppercase; font-weight: 600; }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 400; color: var(--text); letter-spacing: 2px; }
+  .section-line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold) 0%, transparent 100%); }
+
+  /* GRID */
+  .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  /* CARD */
+  .card { background: var(--card-bg); border-radius: 16px; overflow: hidden; position: relative; cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(201,168,76,0.15); }
+  .card-img-wrap { position: relative; aspect-ratio: 1/1; overflow: hidden; background: var(--dark3); }
+  .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+  .card:hover .card-img-wrap img { transform: scale(1.06); }
+
+  .badge { position: absolute; top: 10px; left: 10px; background: var(--gold); color: var(--dark); font-size: 9px; font-weight: 700; letter-spacing: 1.5px; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; }
+  .badge.new { background: var(--dark2); color: var(--text); border: 1px solid var(--border); }
+  .badge.popular { background: #8B4513; color: #fff; }
+  .badge.sale { background: #8B1A1A; color: #fff; }
+  .badge.luxury { background: #4A3728; color: var(--gold); border: 1px solid var(--gold); }
+
+  .quick-view { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%) translateY(10px); background: var(--gold); color: var(--dark); border: none; padding: 8px 18px; border-radius: 20px; font-family: 'Montserrat', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; cursor: pointer; opacity: 0; transition: all 0.3s; white-space: nowrap; text-transform: uppercase; }
+  .card:hover .quick-view { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .card-body { padding: 12px 12px 14px; }
+  .card-cat { font-size: 9px; letter-spacing: 3px; color: var(--gold); text-transform: uppercase; font-weight: 600; margin-bottom: 5px; }
+  .card-title { font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 400; color: var(--text); line-height: 1.3; margin-bottom: 5px; }
+  .card-desc { font-size: 9px; color: var(--text-muted); line-height: 1.5; margin-bottom: 10px; }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; }
+  .price-block .price-usd { font-size: 14px; font-weight: 600; color: var(--gold); }
+  .price-block .price-pkr { font-size: 9px; color: var(--text-muted); margin-top: 2px; }
+  .add-cart { background: transparent; border: 1px solid var(--gold); color: var(--gold); padding: 6px 12px; border-radius: 20px; font-family: 'Montserrat', sans-serif; font-size: 9px; font-weight: 600; letter-spacing: 1px; cursor: pointer; transition: all 0.3s; text-transform: uppercase; }
+  .add-cart:hover { background: var(--gold); color: var(--dark); }
+
+  .divider { margin: 20px 24px; height: 1px; background: var(--border); }
+
+  /* FOOTER */
+  footer { margin-top: 50px; padding: 30px 24px; border-top: 1px solid var(--border); text-align: center; }
+  .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 24px; letter-spacing: 4px; color: var(--text-muted); margin-bottom: 10px; }
+  .footer-logo span { color: var(--gold); }
+  .footer-tagline { font-size: 10px; letter-spacing: 3px; color: var(--text-muted); text-transform: uppercase; }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--card-bg); border-radius: 20px; max-width: 380px; width: 100%; overflow: hidden; }
+  .modal-img { width: 100%; aspect-ratio: 1/1; object-fit: cover; }
+  .modal-body { padding: 20px; }
+  .modal-cat { font-size: 10px; letter-spacing: 3px; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; }
+  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--text); margin-bottom: 10px; }
+  .modal-desc { font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px; }
+  .modal-price { font-size: 20px; font-weight: 600; color: var(--gold); margin-bottom: 16px; }
+  .modal-btns { display: flex; gap: 10px; }
+  .modal-add { flex: 1; background: var(--gold); color: var(--dark); border: none; padding: 12px; border-radius: 25px; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 1px; cursor: pointer; text-transform: uppercase; }
+  .modal-close { background: var(--dark3); color: var(--text-muted); border: none; padding: 12px 16px; border-radius: 25px; font-family: 'Montserrat', sans-serif; font-size: 12px; cursor: pointer; }
+  
+  /* navbar fix */
+  .navbar {
+    background: #f5f0e8 !important;
+  }
+  .nav-links li a {
+    color: #2c2c2c !important;
+  }
+  .nav-logo {
+    color: #1a1a1a !important;
+  }
+
+  /* Dropdown fix */
+.dropdown-menu {
+  z-index: 9999 !important;
+  display: none;
+}
+
+.dropdown:hover .dropdown-menu {
+  display: flex !important;
+}
+
+/* Dropdown z-index fix */
+.navbar {
+  z-index: 99999 !important;
+}
+
+.dropdown-menu {
+  z-index: 999999 !important;
+}
+/* Sirf ye hissa add/update karein dropdown theek karne ke liye */
+
+nav {
+    overflow: visible !important; /* Is se dropdown bahar nazar aayega */
+}
+
+.navbar {
+    z-index: 9999 !important; /* Navbar ko sab se upar rakhega */
+}
+
+.dropdown-menu {
+    z-index: 10000 !important; /* Dropdown ko mazeed upar rakhega */
+    display: none;
+}
+
+.hero {
+    position: relative;
+    z-index: 1 !important; /* Hero section ko niche dhakele ga */
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="hero">
+  <h1>CARRY THE <span>LUXURY</span></h1>
+  <p>Premium Bags Collection</p>
+</div>
+
+<div class="search-bar">
+  <div class="search-wrap">
+    <input class="search-input" id="searchInput" type="text" placeholder="🔍  Search bags..." oninput="searchProducts(this.value)">
+  </div>
+</div>
+<div class="no-results" id="noResults">No bags found for your search.</div>
+
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="showSection('all')">ALL BAGS</button>
+  <button class="filter-btn" onclick="showSection('handbags')">HANDBAGS</button>
+  <button class="filter-btn" onclick="showSection('luxury')">LUXURY</button>
+  <button class="filter-btn" onclick="showSection('tote')">TOTE BAGS</button>
+</div>
+
+<!-- HANDBAGS SECTION -->
+<div class="section active" id="sec-handbags">
+  <div class="section-header">
+    <div><div class="section-label">Collection</div><div class="section-title">Handbags</div></div>
+    <div class="section-line"></div>
+  </div>
+  <div class="product-grid">
+    {% for p in products if p.category == 'Handbags' %}
+    <div class="card" onclick="openModal(this)">
+      <div class="card-img-wrap">
+        <span class="badge {{ badge_class(p.badge) }}">{{ p.badge }}</span>
+        <img src="{{ p.img }}" alt="{{ p.name }}">
+        <button class="quick-view">QUICK VIEW</button>
+      </div>
+      <div class="card-body">
+        <div class="card-cat">{{ p.tag }}</div>
+        <div class="card-title">{{ p.name }}</div>
+        <div class="card-desc">{{ p.desc }}</div>
+        <div class="card-footer">
+          <div class="price-block"><div class="price-usd">${{ p.usd }}</div><div class="price-pkr">PKR {{ '{:,}'.format(p.pkr) }}</div></div>
+          <button class="add-cart" onclick="addCart(event)">+ CART</button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+  </div>
+</div>
+
+<div class="divider" id="div-luxury"></div>
+
+<!-- LUXURY SECTION -->
+<div class="section active" id="sec-luxury">
+  <div class="section-header">
+    <div><div class="section-label">Collection</div><div class="section-title">Luxury Bags</div></div>
+    <div class="section-line"></div>
+  </div>
+  <div class="product-grid">
+    {% for p in products if p.category == 'Luxury' %}
+    <div class="card" onclick="openModal(this)">
+      <div class="card-img-wrap">
+        <span class="badge {{ badge_class(p.badge) }}">{{ p.badge }}</span>
+        <img src="{{ p.img }}" alt="{{ p.name }}">
+        <button class="quick-view">QUICK VIEW</button>
+      </div>
+      <div class="card-body">
+        <div class="card-cat">{{ p.tag }}</div>
+        <div class="card-title">{{ p.name }}</div>
+        <div class="card-desc">{{ p.desc }}</div>
+        <div class="card-footer">
+          <div class="price-block"><div class="price-usd">${{ p.usd }}</div><div class="price-pkr">PKR {{ '{:,}'.format(p.pkr) }}</div></div>
+          <button class="add-cart" onclick="addCart(event)">+ CART</button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+  </div>
+</div>
+
+<div class="divider" id="div-tote"></div>
+
+<!-- TOTE BAGS SECTION -->
+<div class="section active" id="sec-tote">
+  <div class="section-header">
+    <div><div class="section-label">Collection</div><div class="section-title">Tote Bags</div></div>
+    <div class="section-line"></div>
+  </div>
+  <div class="product-grid">
+    {% for p in products if p.category == 'Tote' %}
+    <div class="card" onclick="openModal(this)">
+      <div class="card-img-wrap">
+        <span class="badge {{ badge_class(p.badge) }}">{{ p.badge }}</span>
+        <img src="{{ p.img }}" alt="{{ p.name }}">
+        <button class="quick-view">QUICK VIEW</button>
+      </div>
+      <div class="card-body">
+        <div class="card-cat">{{ p.tag }}</div>
+        <div class="card-title">{{ p.name }}</div>
+        <div class="card-desc">{{ p.desc }}</div>
+        <div class="card-footer">
+          <div class="price-block"><div class="price-usd">${{ p.usd }}</div><div class="price-pkr">PKR {{ '{:,}'.format(p.pkr) }}</div></div>
+          <button class="add-cart" onclick="addCart(event)">+ CART</button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <img class="modal-img" id="modalImg" src="" alt="">
+    <div class="modal-body">
+      <div class="modal-cat" id="modalCat"></div>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="modal-price" id="modalPrice"></div>
+      <div class="modal-btns">
+        <button class="button-primary modal-add" onclick="addCartModal()">+ ADD TO CART</button>
+        <button class="modal-close" onclick="document.getElementById('modalOverlay').classList.remove('open')">CLOSE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+// --- MODAL OPEN LOGIC ---
+  function openModal(card) {
+    const img = card.querySelector('img').src;
+    const cat = card.querySelector('.card-cat').innerText;
+    const title = card.querySelector('.card-title').innerText;
+    const desc = card.querySelector('.card-desc').innerText;
+    const price = card.querySelector('.price-usd').innerText;
+
+    document.getElementById('modalImg').src = img;
+    document.getElementById('modalCat').innerText = cat;
+    document.getElementById('modalTitle').innerText = title;
+    document.getElementById('modalDesc').innerText = desc;
+    document.getElementById('modalPrice').innerText = price;
+
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal(e) {
+    if (e.target.id === 'modalOverlay' || e.target.className === 'modal-close') {
+      document.getElementById('modalOverlay').classList.remove('open');
+    }
+  }
+
+  // --- ADD TO CART LOGIC (Direct & Modal) ---
+  function addCart(event) {
+    event.stopPropagation(); // Is se modal open nahi hoga jab button dabayen ge
+    const card = event.target.closest('.card');
+    const title = card.querySelector('.card-title').innerText;
+    const price = card.querySelector('.price-usd').innerText;
+    const img = card.querySelector('img').src;
+    
+    // Agar base.html mein addToCart function hai to usay call karega
+    if (typeof addToCart === "function") {
+        addToCart(title, price, img);
+    } else {
+        alert(title + " added to cart!");
+    }
+  }
+
+  function addCartModal() {
+    const title = document.getElementById('modalTitle').innerText;
+    const price = document.getElementById('modalPrice').innerText;
+    const img = document.getElementById('modalImg').src;
+
+    if (typeof addToCart === "function") {
+        addToCart(title, price, img);
+        document.getElementById('modalOverlay').classList.remove('open');
+    } else {
+        alert(title + " added to cart!");
+    }
+  }
+
+  // --- FILTER LOGIC ---
+  function showSection(sectionId) {
+    const sections = document.querySelectorAll('.section');
+    const buttons = document.querySelectorAll('.filter-btn');
+    
+    sections.forEach(sec => {
+      sec.classList.remove('active');
+      if (sectionId === 'all') {
+        sec.classList.add('active');
+      } else if (sec.id === 'sec-' + sectionId) {
+        sec.classList.add('active');
+      }
+    });
+
+    buttons.forEach(btn => {
+      btn.classList.remove('active');
+      if (btn.innerText.toLowerCase().includes(sectionId)) {
+        btn.classList.add('active');
+      }
+    });
+  }
+
+  // --- SEARCH LOGIC ---
+  function searchProducts(query) {
+    const cards = document.querySelectorAll('.card');
+    let found = false;
+    query = query.toLowerCase();
+
+    cards.forEach(card => {
+      const title = card.querySelector('.card-title').innerText.toLowerCase();
+      if (title.includes(query)) {
+        card.style.display = "block";
+        found = true;
+      } else {
+        card.style.display = "none";
+      }
+    });
+
+    document.getElementById('noResults').style.display = found ? "none" : "block";
+  }
+</script>
+{% endblock %}
+

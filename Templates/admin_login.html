@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Admin Login — EMMU</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'DM Sans',Arial,sans-serif;background:#0d0d0d;min-height:100vh;display:flex;align-items:center;justify-content:center}
+  .box{background:#161616;border:1px solid #2a2a2a;border-radius:16px;padding:2.5rem 2.2rem;width:340px}
+  h1{font-family:'Playfair Display',serif;color:#C9A84C;font-size:1.5rem;margin-bottom:.3rem;text-align:center}
+  p.sub{color:#888;font-size:.8rem;text-align:center;margin-bottom:1.8rem}
+  label{display:block;color:#ccc;font-size:.78rem;margin-bottom:.4rem;margin-top:1rem}
+  input{width:100%;padding:.7rem .9rem;border-radius:8px;border:1px solid #333;background:#0d0d0d;color:#fff;font-size:.9rem;outline:none}
+  input:focus{border-color:#C9A84C}
+  button{width:100%;margin-top:1.5rem;padding:.8rem;border-radius:8px;border:none;background:#C9A84C;color:#111;font-weight:700;font-size:.9rem;cursor:pointer}
+  button:hover{background:#e8c97a}
+  .err{background:rgba(220,53,69,.15);color:#ff8a93;padding:.6rem .8rem;border-radius:8px;font-size:.8rem;margin-top:1rem;text-align:center}
+</style>
+</head>
+<body>
+  <div class="box">
+    <h1>EMMU Admin</h1>
+    <p class="sub">Authorized staff only</p>
+    <form method="POST" action="{{ url_for('admin_login') }}">
+      <label>Username</label>
+      <input type="text" name="username" required autofocus>
+      <label>Password</label>
+      <input type="password" name="password" required>
+      <button type="submit">Log In</button>
+    </form>
+    {% if error %}<div class="err">{{ error }}</div>{% endif %}
+  </div>
+</body>
+</html>

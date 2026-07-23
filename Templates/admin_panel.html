@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Admin Panel — EMMU</title>
+<style>
+  :root {
+    --gold: #C9A84C;
+    --dark: #0d0d0d;
+    --card-bg: #1E1E1E;
+    --text: #F0EDE6;
+    --text-muted: #9A9186;
+    --border: #2a2a2a;
+    --green: #4caf50;
+    --red: #e0555f;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Montserrat',Arial,sans-serif}
+  body{background:var(--dark);color:var(--text);min-height:100vh}
+  header{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;border-bottom:1px solid var(--border);background:var(--card-bg)}
+  .logo{font-family:'Cormorant Garamond',serif;font-size:24px;letter-spacing:2px}
+  .logo span{color:var(--gold)}
+  header a{color:var(--text-muted);text-decoration:none;font-size:12px;letter-spacing:1px}
+  header a:hover{color:var(--gold)}
+  .tabs{display:flex;gap:4px;padding:20px 32px 0}
+  .tab-btn{background:none;border:none;color:var(--text-muted);padding:10px 18px;border-radius:8px 8px 0 0;font-size:13px;font-weight:600;cursor:pointer;letter-spacing:.5px}
+  .tab-btn.active{color:var(--gold);background:var(--card-bg)}
+  .panel{display:none;padding:24px 32px 48px;background:var(--card-bg);min-height:60vh}
+  .panel.active{display:block}
+  h2{font-size:18px;margin-bottom:18px;font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;color:var(--text-muted);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--border);font-size:11px;letter-spacing:1px;text-transform:uppercase}
+  td{padding:12px;border-bottom:1px solid var(--border);vertical-align:top}
+  select, input, textarea{background:var(--dark);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:6px;font-size:12px}
+  select{cursor:pointer}
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .badge.placed{background:rgba(154,145,134,.2);color:var(--text-muted)}
+  .badge.confirmed{background:rgba(201,168,74,.15);color:var(--gold)}
+  .badge.packed{background:rgba(100,150,220,.15);color:#7ab0e0}
+  .badge.shipped{background:rgba(220,150,60,.15);color:#e0a03c}
+  .badge.delivered{background:rgba(76,175,80,.15);color:var(--green)}
+  .badge.pending{background:rgba(224,85,95,.15);color:var(--red)}
+  .btn{background:var(--gold);color:#111;border:none;padding:6px 14px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer}
+  .btn.secondary{background:transparent;border:1px solid var(--border);color:var(--text-muted)}
+  .btn.danger{background:var(--red);color:#fff}
+  .btn:hover{opacity:.85}
+  .add-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;background:var(--dark);padding:16px;border-radius:10px;margin-bottom:20px;border:1px solid var(--border)}
+  .add-form input,.add-form select{width:100%}
+  .add-form button{grid-column:1/-1;justify-self:start}
+  .empty{color:var(--text-muted);text-align:center;padding:40px 0;font-size:13px}
+  .stars{color:var(--gold);letter-spacing:1px}
+  .rev-body{max-width:280px;color:var(--text-muted);font-size:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">EMMU <span>Admin</span></div>
+  <a href="{{ url_for('admin_logout') }}">Logout →</a>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('orders')">📦 Orders</button>
+  <button class="tab-btn" onclick="showTab('products')">🛍️ Products</button>
+  <button class="tab-btn" onclick="showTab('reviews')">⭐ Reviews</button>
+  <button class="tab-btn" onclick="showTab('spins')">🎰 Spins</button>
+  <button class="tab-btn" onclick="showTab('courses')">🎓 Courses</button>
+</div>
+
+<!-- ORDERS -->
+<div class="panel active" id="panel-orders">
+  <h2>Orders</h2>
+  <table>
+    <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th></th></tr></thead>
+    <tbody id="ordersBody"></tbody>
+  </table>
+  <div id="ordersEmpty" class="empty" style="display:none">No orders yet.</div>
+</div>
+
+<!-- PRODUCTS -->
+<div class="panel" id="panel-products">
+  <h2>Products</h2>
+  <div class="add-form">
+    <input id="pName" placeholder="Product name">
+    <input id="pCategory" placeholder="Category">
+    <input id="pUsd" type="number" step="0.01" placeholder="Price (USD)">
+    <input id="pPkr" type="number" placeholder="Price (PKR)">
+    <input id="pImg" placeholder="Image URL">
+    <input id="pStock" type="number" placeholder="Stock" value="100">
+    <input id="pDesc" placeholder="Description" style="grid-column:1/-1">
+    <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted)"><input type="checkbox" id="pFeatured" style="width:auto"> Feature on homepage?</label>
+    <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted)"><input type="checkbox" id="pHero" style="width:auto"> Show as Hero product?</label>
+    <button class="btn" onclick="addProduct()">+ Add Product</button>
+  </div>
+  <table>
+    <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead>
+    <tbody id="productsBody"></tbody>
+  </table>
+  <div id="productsEmpty" class="empty" style="display:none">No products added yet.</div>
+</div>
+
+<!-- REVIEWS -->
+<div class="panel" id="panel-reviews">
+  <h2>Reviews</h2>
+  <table>
+    <thead><tr><th>Customer</th><th>Product</th><th>Rating</th><th>Review</th><th>Status</th><th></th></tr></thead>
+    <tbody id="reviewsBody"></tbody>
+  </table>
+  <div id="reviewsEmpty" class="empty" style="display:none">No reviews yet.</div>
+</div>
+
+<!-- SPINS -->
+<div class="panel" id="panel-spins">
+  <h2>Spin & Win Results</h2>
+  <table>
+    <thead><tr><th>User</th><th>Prize</th><th>Type</th><th>Code</th><th>Date</th></tr></thead>
+    <tbody id="spinsBody"></tbody>
+  </table>
+  <div id="spinsEmpty" class="empty" style="display:none">No spins recorded yet.</div>
+</div>
+
+<!-- COURSES -->
+<div class="panel" id="panel-courses">
+  <h2>Courses</h2>
+  <div class="add-form">
+    <input id="cTitle" placeholder="Course title">
+    <input id="cDuration" placeholder="Duration (e.g. 6 weeks)">
+    <input id="cUsd" type="number" step="0.01" placeholder="Price (USD)">
+    <input id="cPkr" type="number" placeholder="Price (PKR)">
+    <input id="cImg" placeholder="Image URL" style="grid-column:1/-1">
+    <input id="cDesc" placeholder="Description" style="grid-column:1/-1">
+    <button class="btn" onclick="addCourse()">+ Add Course</button>
+  </div>
+  <table>
+    <thead><tr><th>Title</th><th>Duration</th><th>Price</th><th></th></tr></thead>
+    <tbody id="coursesBody"></tbody>
+  </table>
+  <div id="coursesEmpty" class="empty" style="display:none">No courses added yet.</div>
+</div>
+
+<script>
+function showTab(name){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+  if(name==='orders') loadOrders();
+  if(name==='products') loadProducts();
+  if(name==='reviews') loadReviews();
+  if(name==='spins') loadSpins();
+  if(name==='courses') loadCourses();
+}
+
+// ===== ORDERS =====
+function loadOrders(){
+  fetch("{{ url_for('admin_api_orders') }}").then(r=>r.json()).then(orders=>{
+    const body=document.getElementById('ordersBody');
+    const empty=document.getElementById('ordersEmpty');
+    if(orders.length===0){ body.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display='none';
+    body.innerHTML = orders.map(o => `
+      <tr>
+        <td>${o.orderId}</td>
+        <td>${o.customer}<br><span style="color:var(--text-muted);font-size:11px">${o.email||''}</span></td>
+        <td>${o.items.map(it=>it.name+' ×'+it.qty).join('<br>')}</td>
+        <td>PKR ${(o.total_pkr||0).toLocaleString()}</td>
+        <td>
+          <select onchange="updateStatus(${o.id}, this.value)">
+            ${['placed','confirmed','packed','shipped','delivered'].map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${s[0].toUpperCase()+s.slice(1)}</option>`).join('')}
+          </select>
+        </td>
+        <td>${o.date}</td>
+        <td><button class="btn danger" onclick="deleteOrder(${o.id})">Delete</button></td>
+      </tr>`).join('');
+  });
+}
+function updateStatus(id, status){
+  fetch(`/admin/api/orders/${id}/status`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({status})})
+    .then(r=>r.json()).then(()=>loadOrders());
+}
+function deleteOrder(id){
+  if(!confirm('Delete this order permanently?')) return;
+  fetch(`/admin/api/orders/${id}/delete`, {method:'POST'}).then(r=>r.json()).then(()=>loadOrders());
+}
+
+// ===== PRODUCTS =====
+function loadProducts(){
+  fetch("{{ url_for('admin_api_products') }}").then(r=>r.json()).then(products=>{
+    const body=document.getElementById('productsBody');
+    const empty=document.getElementById('productsEmpty');
+    if(products.length===0){ body.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display='none';
+    body.innerHTML = products.map(p => `
+      <tr>
+        <td>${p.name}</td>
+        <td>${p.category||'-'}</td>
+        <td>$${p.price_usd||0} / PKR ${p.price_pkr||0}</td>
+        <td>${p.stock}</td>
+        <td><button class="btn danger" onclick="deleteProduct(${p.id})">Delete</button></td>
+      </tr>`).join('');
+  });
+}
+function addProduct(){
+  const name=document.getElementById('pName').value.trim();
+  if(!name){ alert('Product name is required.'); return; }
+  const payload = {
+    name,
+    category: document.getElementById('pCategory').value.trim(),
+    price_usd: document.getElementById('pUsd').value,
+    price_pkr: document.getElementById('pPkr').value,
+    image: document.getElementById('pImg').value.trim(),
+    stock: document.getElementById('pStock').value,
+    description: document.getElementById('pDesc').value.trim(),
+    is_featured: document.getElementById('pFeatured').checked,
+    is_hero: document.getElementById('pHero').checked
+  };
+  fetch("{{ url_for('admin_add_product') }}", {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)})
+    .then(r=>r.json()).then(()=>{
+      ['pName','pCategory','pUsd','pPkr','pImg','pDesc'].forEach(id=>document.getElementById(id).value='');
+      document.getElementById('pStock').value='100';
+      document.getElementById('pFeatured').checked=false;
+      document.getElementById('pHero').checked=false;
+      loadProducts();
+    });
+}
+function deleteProduct(id){
+  if(!confirm('Delete this product?')) return;
+  fetch(`/admin/api/products/${id}/delete`, {method:'POST'}).then(r=>r.json()).then(()=>loadProducts());
+}
+
+// ===== REVIEWS =====
+function loadReviews(){
+  fetch("{{ url_for('admin_api_reviews') }}").then(r=>r.json()).then(reviews=>{
+    const body=document.getElementById('reviewsBody');
+    const empty=document.getElementById('reviewsEmpty');
+    if(reviews.length===0){ body.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display='none';
+    body.innerHTML = reviews.map(r => `
+      <tr>
+        <td>${r.customer_name||'Anonymous'}</td>
+        <td>${r.product_name}</td>
+        <td class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</td>
+        <td class="rev-body"><b>${r.title||''}</b><br>${r.comment}</td>
+        <td><span class="badge ${r.approved ? 'delivered' : 'pending'}">${r.approved ? 'Approved' : 'Pending'}</span></td>
+        <td>
+          ${!r.approved ? `<button class="btn" onclick="approveReview(${r.id})">Approve</button>` : ''}
+          <button class="btn danger" onclick="deleteReview(${r.id})">Delete</button>
+        </td>
+      </tr>`).join('');
+  });
+}
+function approveReview(id){
+  fetch(`/admin/api/reviews/${id}/approve`, {method:'POST'}).then(r=>r.json()).then(()=>loadReviews());
+}
+function deleteReview(id){
+  if(!confirm('Delete this review?')) return;
+  fetch(`/admin/api/reviews/${id}/delete`, {method:'POST'}).then(r=>r.json()).then(()=>loadReviews());
+}
+
+// ===== SPINS =====
+function loadSpins(){
+  fetch("{{ url_for('admin_api_spins') }}").then(r=>r.json()).then(spins=>{
+    const body=document.getElementById('spinsBody');
+    const empty=document.getElementById('spinsEmpty');
+    if(spins.length===0){ body.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display='none';
+    body.innerHTML = spins.map(s => `
+      <tr>
+        <td>${s.user_name||'Unknown'}<br><span style="color:var(--text-muted);font-size:11px">${s.user_email||''}</span></td>
+        <td>${s.prize_label}</td>
+        <td>${s.prize_type}</td>
+        <td>${s.prize_code||'-'}</td>
+        <td>${s.created_at}</td>
+      </tr>`).join('');
+  });
+}
+
+// ===== COURSES =====
+function loadCourses(){
+  fetch("{{ url_for('admin_api_courses') }}").then(r=>r.json()).then(courses=>{
+    const body=document.getElementById('coursesBody');
+    const empty=document.getElementById('coursesEmpty');
+    if(courses.length===0){ body.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display='none';
+    body.innerHTML = courses.map(c => `
+      <tr>
+        <td>${c.title}</td>
+        <td>${c.duration||'-'}</td>
+        <td>$${c.price_usd||0} / PKR ${c.price_pkr||0}</td>
+        <td><button class="btn danger" onclick="deleteCourse(${c.id})">Delete</button></td>
+      </tr>`).join('');
+  });
+}
+function addCourse(){
+  const title=document.getElementById('cTitle').value.trim();
+  if(!title){ alert('Course title is required.'); return; }
+  const payload = {
+    title,
+    duration: document.getElementById('cDuration').value.trim(),
+    price_usd: document.getElementById('cUsd').value,
+    price_pkr: document.getElementById('cPkr').value,
+    image: document.getElementById('cImg').value.trim(),
+    description: document.getElementById('cDesc').value.trim()
+  };
+  fetch("{{ url_for('admin_add_course') }}", {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)})
+    .then(r=>r.json()).then(()=>{
+      ['cTitle','cDuration','cUsd','cPkr','cImg','cDesc'].forEach(id=>document.getElementById(id).value='');
+      loadCourses();
+    });
+}
+function deleteCourse(id){
+  if(!confirm('Delete this course?')) return;
+  fetch(`/admin/api/courses/${id}/delete`, {method:'POST'}).then(r=>r.json()).then(()=>loadCourses());
+}
+
+loadOrders();
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Enrollment Successful{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+--c-bg:#111010;
+--c-card:#1c1b1b;
+--gold:#c9a84c;
+--c-text:#f0ece3;
+--c-muted:#9a9488;
+}
+body{
+background:var(--c-bg);
+color:var(--c-text);
+min-height:100vh;
+display:flex;
+flex-direction:column;
+}
+.main{
+flex:1;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:40px 20px;
+}
+.box{
+background:var(--c-card);
+padding:50px 35px;
+border-radius:25px;
+text-align:center;
+max-width:600px;
+width:100%;
+box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+.icon{
+font-size:80px;
+margin-bottom:20px;
+color:var(--gold);
+}
+.box h1{
+font-size:50px;
+font-family:'Cormorant Garamond',serif;
+margin-bottom:15px;
+}
+.box span{
+color:var(--gold);
+}
+.box p{
+color:var(--c-muted);
+line-height:1.8;
+font-size:15px;
+margin-bottom:30px;
+}
+.btn{
+display:inline-block;
+padding:14px 32px;
+border-radius:50px;
+background:var(--gold);
+color:#111010;
+text-decoration:none;
+font-weight:700;
+transition:0.3s;
+}
+.btn:hover{
+transform:translateY(-3px);
+}
+@media(max-width:768px){
+.box h1{font-size:38px;}
+.box{padding:40px 25px;}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main">
+  <div class="box">
+    <div class="icon">✔</div>
+    <h1>Enrollment <span>Successful</span></h1>
+    <p>
+      Congratulations! Your enrollment has been completed successfully.
+      Our team will contact you soon through your provided email or phone number.
+      Thank you for choosing EMMU Digital Courses.
+    </p>
+    <a href="{{ url_for('courses') }}" class="btn">BACK TO COURSES</a>
+  </div>
+</div>
+{% endblock %}
