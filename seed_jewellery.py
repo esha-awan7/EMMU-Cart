@@ -1,6 +1,6 @@
 import sqlite3, json
 
-conn = sqlite3.connect('database.db')
+conn = sqlite3.connect('data/database.db')
 cur = conn.cursor()
 
 jewellery_products = [

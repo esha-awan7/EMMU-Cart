@@ -1,6 +1,6 @@
 import sqlite3
 
-conn = sqlite3.connect('database.db')
+conn = sqlite3.connect('data/database.db')
 cur = conn.cursor()
 
 # The original 8 home-page featured/trending products, restored with their real images
