@@ -117,14 +117,14 @@
 
     @media (max-width: 900px) {
       .navbar{padding:.9rem 1.2rem}
-      .nav-toggle{display:block;order:1}
+      .nav-toggle{display:block !important;order:1}
       .nav-logo{order:2;font-size:1.3rem}
       .nav-icons{order:3;gap:.6rem}
       .nav-icons span{display:none}
-      .nav-links{display:none}
-      .mobile-nav-panel{display:flex}
-      .cart-sidebar{width:100%;right:-100%}
-      .cart-sidebar.open{right:0}
+      .nav-links{display:none !important}
+      .mobile-nav-panel{display:flex !important}
+      .cart-sidebar{width:100% !important;right:-100%}
+      .cart-sidebar.open{right:0 !important}
       .footer-inner{grid-template-columns:1fr 1fr;gap:1.5rem}
     }
     @media (max-width: 480px) {
