@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
+from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify, send_file
 import sqlite3
 import hashlib
 import os
@@ -549,6 +549,11 @@ def admin_login():
 def admin_logout():
     session.pop('is_admin', None)
     return redirect(url_for('admin_login'))
+
+@app.route('/admin/download-database')
+@admin_required
+def admin_download_database():
+    return send_file(DB_PATH, as_attachment=True, download_name='database.db')
 
 @app.route('/admin')
 @app.route('/admin-panel')
