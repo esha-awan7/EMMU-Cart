@@ -102,8 +102,18 @@
 
     /* MOBILE NAVBAR */
     .nav-toggle{display:none;background:none;border:none;font-size:1.5rem;color:var(--dark);cursor:pointer;padding:.3rem}
-    .nav-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100000}
+    .nav-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:500000}
     .nav-overlay.show{display:block}
+    .mobile-nav-panel{
+      display:none; position:fixed; top:0; right:-85%; width:80%; max-width:320px; height:100vh;
+      background:var(--cream); flex-direction:column; align-items:flex-start; gap:0;
+      padding:5rem 1.5rem 2rem; overflow-y:auto; z-index:500001; transition:right .3s ease;
+      box-shadow:-8px 0 32px rgba(0,0,0,.2); list-style:none;
+    }
+    .mobile-nav-panel.open{right:0}
+    .mobile-nav-panel li{width:100%;padding:.7rem 0;border-bottom:1px solid rgba(0,0,0,.06)}
+    .mobile-nav-panel .dropdown-menu{position:static;display:none;box-shadow:none;border:none;padding:.3rem 0 0 1rem;min-width:0}
+    .mobile-nav-panel .dropdown.open .dropdown-menu{display:flex;flex-direction:column;gap:.3rem}
 
     @media (max-width: 900px) {
       .navbar{padding:.9rem 1.2rem}
@@ -111,23 +121,14 @@
       .nav-logo{order:2;font-size:1.3rem}
       .nav-icons{order:3;gap:.6rem}
       .nav-icons span{display:none}
-      .nav-links{
-        position:fixed; top:0; right:-85%; width:80%; max-width:320px; height:100vh;
-        background:var(--cream); flex-direction:column; align-items:flex-start; gap:0;
-        padding:5rem 1.5rem 2rem; overflow-y:auto; z-index:100001; transition:right .3s ease;
-        box-shadow:-8px 0 32px rgba(0,0,0,.2);
-      }
-      .nav-links.open{right:0}
-      .nav-links li{width:100%;padding:.7rem 0;border-bottom:1px solid rgba(0,0,0,.06)}
-      .dropdown-menu{position:static;display:none;box-shadow:none;border:none;padding:.3rem 0 0 1rem;min-width:0}
-      .dropdown.open .dropdown-menu{display:flex}
-      .dropdown:hover .dropdown-menu{display:none}
-      .dropdown.open .dropdown-menu{display:flex}
+      .nav-links{display:none}
+      .mobile-nav-panel{display:flex}
       .cart-sidebar{width:100%;right:-100%}
       .cart-sidebar.open{right:0}
+      .footer-inner{grid-template-columns:1fr 1fr;gap:1.5rem}
     }
-    @media (min-width: 901px) {
-      .nav-overlay{display:none !important}
+    @media (max-width: 480px) {
+      .footer-inner{grid-template-columns:1fr}
     }
 
   </style>
@@ -173,6 +174,30 @@
   </div>
 </nav>
 <div class="nav-overlay" id="navOverlay" onclick="closeMobileNav()"></div>
+
+<!-- MOBILE-ONLY NAV PANEL (sibling of navbar, so it's never trapped inside navbar's stacking context) -->
+<ul class="mobile-nav-panel" id="mobileNavPanel">
+  <li><a href="{{ url_for('home') }}" onclick="closeMobileNav()">HOME</a></li>
+  <li><a href="{{ url_for('all_products') }}" onclick="closeMobileNav()">SHOP</a></li>
+  <li class="dropdown" id="mobileCatDropdown">
+    <a href="#" onclick="event.preventDefault(); toggleCatDropdown();">CATEGORIES &#9660;</a>
+    <div class="dropdown-menu">
+      <a href="{{ url_for('electronics') }}" onclick="closeMobileNav()">&#9889; Electronics</a>
+      <a href="{{ url_for('clothes') }}" onclick="closeMobileNav()">&#128247; Clothing</a>
+      <a href="{{ url_for('bags') }}" onclick="closeMobileNav()">&#128124; Bags</a>
+      <a href="{{ url_for('jewellery') }}" onclick="closeMobileNav()">&#128142; Jewellery</a>
+      <a href="{{ url_for('footwear') }}" onclick="closeMobileNav()">&#128095; Footwear</a>
+      <a href="{{ url_for('home_living') }}" onclick="closeMobileNav()">&#127968; Home &amp; Living</a>
+      <a href="{{ url_for('beauty') }}" onclick="closeMobileNav()">&#10024; Beauty</a>
+    </div>
+  </li>
+  <li><a href="{{ url_for('courses') }}" onclick="closeMobileNav()">COURSES</a></li>
+  <li><a href="{{ url_for('freelancing') }}" onclick="closeMobileNav()">FREELANCE</a></li>
+  <li><a href="{{ url_for('reviews') }}" onclick="closeMobileNav()">REVIEWS</a></li>
+  <li><a href="{{ url_for('try_on') }}" onclick="closeMobileNav()">&#128247; TRY-ON</a></li>
+  <li><a href="{{ url_for('eco') }}" onclick="closeMobileNav()">&#127807; ECO</a></li>
+  <li><a href="{{ url_for('spin_win') }}" onclick="closeMobileNav()">&#127905; SPIN</a></li>
+</ul>
 
 {% block content %}{% endblock %}
 
@@ -429,15 +454,15 @@ function closeCart() {
 
 // MOBILE NAV
 function toggleMobileNav() {
-    document.getElementById('navLinks').classList.toggle('open');
+    document.getElementById('mobileNavPanel').classList.toggle('open');
     document.getElementById('navOverlay').classList.toggle('show');
 }
 function closeMobileNav() {
-    document.getElementById('navLinks').classList.remove('open');
+    document.getElementById('mobileNavPanel').classList.remove('open');
     document.getElementById('navOverlay').classList.remove('show');
 }
 function toggleCatDropdown() {
-    document.getElementById('catDropdown').classList.toggle('open');
+    document.getElementById('mobileCatDropdown').classList.toggle('open');
 }
 
 // Page load par UI refresh karein
