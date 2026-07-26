@@ -100,18 +100,49 @@
     .cart-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 999998; }
     .cart-overlay.show { display: block; }
 
+    /* MOBILE NAVBAR */
+    .nav-toggle{display:none;background:none;border:none;font-size:1.5rem;color:var(--dark);cursor:pointer;padding:.3rem}
+    .nav-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100000}
+    .nav-overlay.show{display:block}
+
+    @media (max-width: 900px) {
+      .navbar{padding:.9rem 1.2rem}
+      .nav-toggle{display:block;order:1}
+      .nav-logo{order:2;font-size:1.3rem}
+      .nav-icons{order:3;gap:.6rem}
+      .nav-icons span{display:none}
+      .nav-links{
+        position:fixed; top:0; right:-85%; width:80%; max-width:320px; height:100vh;
+        background:var(--cream); flex-direction:column; align-items:flex-start; gap:0;
+        padding:5rem 1.5rem 2rem; overflow-y:auto; z-index:100001; transition:right .3s ease;
+        box-shadow:-8px 0 32px rgba(0,0,0,.2);
+      }
+      .nav-links.open{right:0}
+      .nav-links li{width:100%;padding:.7rem 0;border-bottom:1px solid rgba(0,0,0,.06)}
+      .dropdown-menu{position:static;display:none;box-shadow:none;border:none;padding:.3rem 0 0 1rem;min-width:0}
+      .dropdown.open .dropdown-menu{display:flex}
+      .dropdown:hover .dropdown-menu{display:none}
+      .dropdown.open .dropdown-menu{display:flex}
+      .cart-sidebar{width:100%;right:-100%}
+      .cart-sidebar.open{right:0}
+    }
+    @media (min-width: 901px) {
+      .nav-overlay{display:none !important}
+    }
+
   </style>
   {% block extra_css %}{% endblock %}
 </head>
 <body>
 
 <nav class="navbar">
+  <button class="nav-toggle" onclick="toggleMobileNav()">&#9776;</button>
   <a href="{{ url_for('home') }}" class="nav-logo">EM<span>MU</span></a>
-  <ul class="nav-links">
+  <ul class="nav-links" id="navLinks">
     <li><a href="{{ url_for('home') }}">HOME</a></li>
     <li><a href="{{ url_for('all_products') }}">SHOP</a></li>
-    <li class="dropdown">
-      <a href="#">CATEGORIES &#9660;</a>
+    <li class="dropdown" id="catDropdown">
+      <a href="#" onclick="event.preventDefault(); toggleCatDropdown();">CATEGORIES &#9660;</a>
       <div class="dropdown-menu">
         <a href="{{ url_for('electronics') }}">&#9889; Electronics</a>
         <a href="{{ url_for('clothes') }}">&#128247; Clothing</a>
@@ -141,6 +172,7 @@
     {% endif %}
   </div>
 </nav>
+<div class="nav-overlay" id="navOverlay" onclick="closeMobileNav()"></div>
 
 {% block content %}{% endblock %}
 
@@ -393,6 +425,19 @@ function viewCart() {
 function closeCart() {
     document.getElementById('cartSidebar').classList.remove('open');
     document.getElementById('cartOverlay').classList.remove('show');
+}
+
+// MOBILE NAV
+function toggleMobileNav() {
+    document.getElementById('navLinks').classList.toggle('open');
+    document.getElementById('navOverlay').classList.toggle('show');
+}
+function closeMobileNav() {
+    document.getElementById('navLinks').classList.remove('open');
+    document.getElementById('navOverlay').classList.remove('show');
+}
+function toggleCatDropdown() {
+    document.getElementById('catDropdown').classList.toggle('open');
 }
 
 // Page load par UI refresh karein
