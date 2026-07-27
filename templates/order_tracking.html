@@ -277,11 +277,11 @@
   const STEPS = ['Order Placed', 'Confirmed', 'Packed', 'Shipped', 'Delivered'];
   const STEP_ICONS = ['ti-clock', 'ti-checkbox', 'ti-package', 'ti-truck', 'ti-circle-check'];
   const AI_MSGS = [
-    'Order 2 ghante mein process ho ga.',
-    'Kal tak pack ho ke dispatch ho ga.',
-    'Aaj raat tak ship ho ga.',
-    'Aapke ghar ke qareeb hai — 2-4 ghante mein deliver ho ga.',
-    'Deliver ho chuka hai. Shukriya EMMU se khareedne ka!'
+    'Order received. It will be processed within 2 hours.',
+    'Your order will be packed and dispatched by tomorrow.',
+    'Your order will be shipped by tonight.',
+    'Your order is out for delivery and will arrive within 2–4 hours.',
+    'Your order has been delivered. Thank you for shopping with EMMU!'
   ];
 
   let orders = {{ orders_json | safe }};
@@ -334,7 +334,7 @@
     if (orders.length === 0) {
       area.innerHTML = `<div class="empty-state">
         <i class="ti ti-package-off"></i>
-        Aapne abhi tak koi order nahi kiya.<br><a href="{{ url_for('all_products') }}" style="color:#d4a843">Shopping shuru karein →</a>
+        'You haven’t placed an order yet.'.<br><a href="{{ url_for('all_products') }}" style="color:#d4a843">Shop Now →</a>
       </div>`;
       return;
     }
